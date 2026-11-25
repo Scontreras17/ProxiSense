@@ -89,15 +89,16 @@ test-radar monitor --replay data/habitacion_vacia.csv --once --speed 4
 - Si se desconecta el cable USB, registra el error y reintenta cada cinco segundos.
 - El token de Telegram nunca aparece en los registros de error.
 
-### Conteo experimental de personas por puerta
+### Conteo de personas por puerta
 
 La nueva versión incorpora un contador de cruces para experimentar con el LiDAR 8×8 cerca de una puerta:
 
 ```bash
-test-radar count --port COM3 --target-ms 10
+test-radar calibrate --port COM3 --duration 10 --margin 150
+test-radar count --port COM3 --entry-side left
 ```
 
-El objetivo de captura es 10 ms (100 Hz), pero el programa informa la frecuencia real que entrega el sensor. Configura el sentido de entrada con `--entry-side left|right` y, si conoces la ocupación inicial, con `--initial-occupancy N`. El contador es experimental y no identifica personas; valida sus resultados con pruebas manuales. La guía de montaje y limitaciones está en [docs/people-counting.md](docs/people-counting.md).
+El objetivo de captura es 10 ms (100 Hz), pero el programa informa la frecuencia real que entrega el sensor. Configura el sentido de entrada con `--entry-side left|right` y, si conoces la ocupación inicial, con `--initial-occupancy N`. El contador es experimental y no identifica personas; valida sus resultados con pruebas manuales. La guía de montaje, configuración, latencia y pruebas para Trello está en [docs/people-counting.md](docs/people-counting.md).
 
 Pruebas unitarias del contador:
 

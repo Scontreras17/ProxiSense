@@ -12,7 +12,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 .section-title{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#a9bad0;margin:0}.muted{color:var(--muted)}.mono{font-family:var(--mono)}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}.metric,.panel{background:var(--surface);border:1px solid var(--line);border-radius:13px}.metric{padding:17px 18px}.metric-label{color:var(--muted);font:10px var(--mono);letter-spacing:.09em;text-transform:uppercase}.metric-value{font:700 29px var(--mono);letter-spacing:-.04em;margin-top:7px}.metric-sub{font-size:11px;color:var(--muted);margin-top:4px}
 .main-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(380px,.9fr);gap:15px;margin-bottom:15px}.panel{padding:18px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.eyebrow{font:10px var(--mono);color:var(--muted);letter-spacing:.08em}.occupancy{display:flex;align-items:center;gap:22px;min-height:260px}.gauge{width:190px;max-width:45%;flex:none}.gauge svg{display:block;width:100%;height:auto}.gauge-value{font:700 30px var(--mono);fill:var(--text)}.gauge-label{font:10px var(--sans);fill:var(--muted)}.occupancy-info{flex:1;min-width:0}.occupancy-info .big{font:700 42px var(--mono);line-height:1.1}.occupancy-info .caption{font-size:12px;color:var(--muted);margin-top:5px}.flow-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.flow-box{padding:12px;border-radius:9px;background:var(--surface2);border:1px solid var(--line)}.flow-box span{display:block;color:var(--muted);font:10px var(--mono);text-transform:uppercase}.flow-box strong{display:block;font:700 22px var(--mono);margin-top:4px}.flow-box.in strong{color:var(--green)}.flow-box.out strong{color:var(--red)}
-.radar-wrap{display:grid;place-items:center;min-height:260px;background:radial-gradient(circle at center,#1b3150 0%,#13243b 48%,#101d30 75%);border:1px solid #2b4260;border-radius:11px;overflow:hidden}.radar{width:min(100%,350px);height:auto;display:block}.radar-sweep{transform-origin:180px 180px;animation:sweep 5s linear infinite}@keyframes sweep{to{transform:rotate(360deg)}}.radar-pulse{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.35;transform:scale(.88)}50%{opacity:1;transform:scale(1.12)}}.radar-legend{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:var(--muted);font-size:10px}.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px}.radar-note{font-size:10px;color:var(--muted);margin:12px 2px 0;line-height:1.5}
+.radar-wrap{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,290px);margin:auto;padding:10px;background:#0b1525;border:1px solid var(--line);border-radius:11px}.sensor-cell{aspect-ratio:1;border-radius:4px;background:#1b2b40}.zone-labels{display:flex;justify-content:space-between;width:min(100%,290px);margin:8px auto 0;color:var(--muted);font-size:11px}.radar-legend{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:var(--muted);font-size:10px}.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px}.radar-note{font-size:10px;color:var(--muted);margin:12px 2px 0;line-height:1.5}
 .lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;margin-bottom:15px}.timeline{display:flex;flex-direction:column;max-height:340px;overflow:auto}.event{display:grid;grid-template-columns:76px 10px 1fr;gap:11px;padding:11px 3px;border-bottom:1px solid var(--line)}.event:last-child{border-bottom:0}.event time{font:10px var(--mono);color:var(--muted);padding-top:2px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:5px}.dot.out{background:var(--red)}.dot.alert{background:var(--amber)}.event-title{font:600 11px var(--mono)}.event-desc{font-size:11px;color:var(--muted);margin-top:3px}.empty{font-size:12px;color:var(--muted);padding:14px 2px}
 .chart{width:100%;height:auto;display:block}.chart-legend{display:flex;gap:16px;color:var(--muted);font-size:10px;margin-top:8px}.chart-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}.table-wrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:11px}th{font:10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}td:last-child{color:var(--muted)}
 .diagnostics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.diag{padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--surface2)}.diag span{display:block;font:10px var(--mono);color:var(--muted);text-transform:uppercase}.diag strong{display:block;font:600 14px var(--mono);margin-top:6px}.footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font:10px var(--mono);padding:16px 2px}
@@ -30,32 +30,23 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
  <article class="metric"><div class="metric-label">Ocupación estimada</div><div class="metric-value" id="metric-occupancy">0</div><div class="metric-sub">Personas dentro según el contador</div></article>
  <article class="metric"><div class="metric-label">Entradas acumuladas</div><div class="metric-value" id="metric-in" style="color:var(--green)">0</div><div class="metric-sub">Cruces detectados hacia dentro</div></article>
  <article class="metric"><div class="metric-label">Salidas acumuladas</div><div class="metric-value" id="metric-out" style="color:var(--red)">0</div><div class="metric-sub">Cruces detectados hacia fuera</div></article>
- <article class="metric"><div class="metric-label">Frecuencia de lectura</div><div class="metric-value" id="metric-rate">—</div><div class="metric-sub">Objetivo configurado: 100 Hz</div></article>
+ <article class="metric"><div class="metric-label">Frecuencia de lectura</div><div class="metric-value" id="metric-rate">—</div><div class="metric-sub">Matrices completas por segundo</div></article>
 </section>
 <section class="main-grid">
  <article class="panel">
   <div class="panel-head"><h2 class="section-title">Aforo actual</h2><span class="eyebrow" id="device-name">DISPOSITIVO —</span></div>
   <div class="occupancy">
-   <div class="gauge"><svg viewBox="0 0 200 200" role="img" aria-label="Indicador de ocupación estimada"><circle cx="100" cy="100" r="79" fill="none" stroke="#263750" stroke-width="13"/><circle id="gauge-progress" cx="100" cy="100" r="79" fill="none" stroke="#60a5fa" stroke-width="13" stroke-linecap="round" stroke-dasharray="496" stroke-dashoffset="496" transform="rotate(-90 100 100)"/><text id="gauge-percent" x="100" y="96" text-anchor="middle" class="gauge-value">—</text><text x="100" y="117" text-anchor="middle" class="gauge-label">DE CAPACIDAD</text></svg></div>
+
    <div class="occupancy-info"><div class="big" id="occupancy-number">0</div><div class="caption">personas estimadas en el recinto</div><div class="flow-stats"><div class="flow-box in"><span>Entradas</span><strong id="flow-in">0</strong></div><div class="flow-box out"><span>Salidas</span><strong id="flow-out">0</strong></div></div></div>
   </div>
-  <p class="radar-note">El porcentaje utiliza una capacidad de referencia de 40 personas. La ocupación es una estimación acumulada desde el valor inicial del contador.</p>
+  <p class="radar-note">La estimación parte de la ocupación configurada al iniciar el contador.</p>
  </article>
  <article class="panel">
-  <div class="panel-head"><h2 class="section-title">Radar de actividad</h2><span class="eyebrow" id="radar-state">SIN LECTURAS</span></div>
-  <div class="radar-wrap">
-   <svg class="radar" viewBox="0 0 360 360" role="img" aria-label="Radar conceptual de actividad del sensor">
-    <defs><radialGradient id="radarBg"><stop offset="0" stop-color="#203c5e"/><stop offset="1" stop-color="#12243b"/></radialGradient><linearGradient id="sweepFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa" stop-opacity=".35"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></linearGradient></defs>
-    <circle cx="180" cy="180" r="148" fill="url(#radarBg)" stroke="#476487"/><circle cx="180" cy="180" r="110" fill="none" stroke="#45617f" stroke-width="1"/><circle cx="180" cy="180" r="72" fill="none" stroke="#45617f" stroke-width="1"/><circle cx="180" cy="180" r="36" fill="none" stroke="#45617f" stroke-width="1"/>
-    <path d="M32 180H328M180 32V328M75 75L285 285M285 75L75 285" stroke="#385574" stroke-width="1" opacity=".8"/>
-    <path class="radar-sweep" d="M180 180L180 32A148 148 0 0 1 284.6 75.4Z" fill="url(#sweepFill)"/><line class="radar-sweep" x1="180" y1="180" x2="180" y2="35" stroke="#93c5fd" stroke-width="2" opacity=".9"/>
-    <g id="radar-points"><circle class="radar-pulse" cx="180" cy="180" r="5" fill="#93c5fd"/></g>
-    <circle cx="180" cy="180" r="4" fill="#dbeafe"/>
-    <text x="180" y="18" text-anchor="middle" fill="#9fb5ce" font-size="9">ACTIVIDAD RELATIVA</text>
-   </svg>
-  </div>
-  <div class="radar-legend"><span><i class="legend-dot"></i>Actividad detectada</span><span id="radar-cells">0 celdas cercanas</span></div>
-  <p class="radar-note">Visualización conceptual de actividad y lecturas recientes. No representa posiciones físicas ni trayectorias reales: el LiDAR 8×8 no proporciona coordenadas suficientes para ello.</p>
+  <div class="panel-head"><h2 class="section-title">Matriz LiDAR 8×8</h2><span class="eyebrow" id="radar-state">SIN LECTURAS</span></div>
+  <div id="sensor-grid" class="radar-wrap" role="img" aria-label="Matriz de distancia del sensor"></div>
+  <div class="zone-labels"><span>Izquierda</span><span>Centro</span><span>Derecha</span></div>
+  <div class="radar-legend"><span><i class="legend-dot"></i>Distancia detectada</span><span id="radar-cells">—</span></div>
+  <p class="radar-note">En modo conteo se ilumina el grupo seguido. Pasa el cursor sobre una celda para ver su distancia en milímetros.</p>
  </article>
 </section>
 <section class="lower">
@@ -85,12 +76,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
   <div class="diag"><span>Estado de conexión</span><strong id="diag-connection">—</strong></div>
  </div>
 </section>
-<div class="footer"><span>PROXISENSE · LIDAR 8×8</span><span>Panel actualizado cada 2 segundos · conteo experimental</span></div>
+<div class="footer"><span>PROXISENSE · LIDAR 8×8</span><span>Conteo experimental</span></div>
 </main>
 <script>
 "use strict";
-const CAPACITY=40,MAX_MM=4000;
-let state=null,sessionEvents=[];
+const REFRESH_MS = 500;
+let state = null;
 const $=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const clear=n=>{while(n.firstChild)n.removeChild(n.firstChild);};
@@ -98,26 +89,34 @@ const fmtMM=v=>v==null?"—":Math.round(v)+" mm";
 const fmtClock=v=>new Date(v).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
 function getDevice(){if(!state||!state.devices.length)return null;return state.devices.find(d=>d.online)||state.devices[0];}
 function renderMetrics(d){
- const online=!!d?.online,occupancy=Number(d?.occupancy??0),inside=Math.max(0,Math.min(occupancy,CAPACITY)),percent=inside/CAPACITY;
+ const online = Boolean(d?.online), occupancy = d?.occupancy ?? '—';
  $("metric-occupancy").textContent=occupancy;$("metric-in").textContent=d?.people_in??0;$("metric-out").textContent=d?.people_out??0;$("metric-rate").textContent=d?.sample_hz==null?"—":Number(d.sample_hz).toFixed(1)+" Hz";
  $("occupancy-number").textContent=occupancy;$("flow-in").textContent=d?.people_in??0;$("flow-out").textContent=d?.people_out??0;
- $("gauge-progress").setAttribute("stroke-dashoffset",String(496-(496*percent)));$("gauge-percent").textContent=Math.round(percent*100)+"%";
  $("device-status").textContent=online?"SENSOR EN LÍNEA":"SIN SEÑAL";$("device-status").className="status"+(online?"":" bad");$("updated").textContent="Actualizado "+new Date().toLocaleTimeString();
  $("device-name").textContent="DISPOSITIVO "+(d?.device||"—").toUpperCase();$("diag-device").textContent=d?.device||"—";$("diag-last-seen").textContent=d?d.seconds_ago+" s":"—";$("diag-distance").textContent=fmtMM(d?.nearest_mm);$("diag-cells").textContent=d?.cells_near??"—";$("diag-rate").textContent=d?.sample_hz==null?"—":Number(d.sample_hz).toFixed(1)+" Hz";$("diag-connection").textContent=online?"EN LÍNEA":"SIN SEÑAL";
  $("radar-state").textContent=online?"LECTURA ACTIVA":"ESPERANDO SENSOR";$("radar-cells").textContent=(d?.cells_near??0)+" celdas cercanas";
 }
-function renderRadar(d){
- const box=$("radar-points");clear(box);const count=Math.max(0,Math.min(12,Number(d?.cells_near||0)));
- if(!count){box.appendChild(node("title","", "Sin actividad cercana registrada"));return;}
- // Los puntos son un indicador abstracto de intensidad, no ubicaciones medidas.
- for(let i=0;i<count;i++){const angle=(i*137.5-90)*Math.PI/180,r=28+(i%4)*25,x=180+Math.cos(angle)*r,y=180+Math.sin(angle)*r,c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",x.toFixed(1));c.setAttribute("cy",y.toFixed(1));c.setAttribute("r",i%3===0?"5":"3.5");c.setAttribute("fill",i%4===0?"#34d399":"#93c5fd");c.setAttribute("opacity",String(.55+(i%4)*.1));if(i%3===0)c.setAttribute("class","radar-pulse");box.appendChild(c);}
+const sensorCells = Array.from({length: 64}, () => {
+ const cell = node("div", "sensor-cell");
+ $("sensor-grid").appendChild(cell);
+ return cell;
+});
+function renderMatrix(device) {
+ const frame = device?.online ? device.frame : null;
+ sensorCells.forEach((cell, index) => {
+  const distance = frame?.[index];
+  const valid = Number.isFinite(distance) && distance > 0 && distance < 4000;
+  cell.style.backgroundColor = valid ? `hsl(198 78% ${54 - distance / 160}%)` : "";
+  cell.title = valid ? fmtMM(distance) : "Sin detección";
+ });
+ $("sensor-grid").setAttribute("aria-label", frame ? "Matriz LiDAR con distancias por zona" : "Sin matriz reciente");
 }
 function renderEvents(){
  const rows=(state?.events||[]).filter(e=>e.kind==="count_in"||e.kind==="count_out");
  const box=$("movement-history");clear(box);
- if(!rows.length){box.appendChild(node("p","empty","Todavía no hay cruces registrados en AWS."));return;}
+ if(!rows.length){box.appendChild(node("p","empty","Todavía no hay cruces registrados en AWS."));}
  rows.slice(0,30).forEach(e=>{const isIn=e.kind==="count_in",row=node("div","event"),time=node("time","",fmtClock(e.ts)),dot=node("span","dot "+(isIn?"":"out")),body=node("div","");body.appendChild(node("div","event-title",(isIn?"↑ ENTRADA":"↓ SALIDA")+" · "+e.device));body.appendChild(node("div","event-desc",e.message||"Cruce detectado"+(e.distance_mm!=null?" a "+fmtMM(e.distance_mm):"")));row.append(time,dot,body);box.appendChild(row);});
- const body=$("server-events");clear(body);$("server-empty").hidden=rows.length>0;
+ const body=$("server-events");clear(body);$("server-empty").hidden=Boolean(state?.events?.length);
  (state?.events||[]).slice(0,10).forEach(e=>{const tr=node("tr");const label=e.kind==="count_in"?"ENTRADA":e.kind==="count_out"?"SALIDA":e.kind==="alert"?"ALERTA":e.kind==="presence"?"PRESENCIA":"INFO";tr.append(node("td","",fmtClock(e.ts)),node("td","",e.device),node("td","",label),node("td","",fmtMM(e.distance_mm)));body.appendChild(tr);});
 }
 function renderActivity(){
@@ -130,10 +129,14 @@ function renderActivity(){
  box.appendChild(svg);
 }
 async function refresh(){
- try{const response=await fetch("/api/state",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);state=await response.json();const d=getDevice();renderMetrics(d);renderRadar(d);renderEvents();renderActivity();}
- catch(error){$("device-status").textContent="ERROR DE CONEXIÓN";$("device-status").className="status bad";$("updated").textContent="No se pudo consultar AWS";}
+ try{const response=await fetch("/api/state",{cache:"no-store",signal:AbortSignal.timeout(3000)});if(!response.ok)throw Error("HTTP "+response.status);state=await response.json();const d=getDevice();renderMetrics(d);renderMatrix(d);renderEvents();renderActivity();}
+ catch(error){renderMatrix(null);$("radar-state").textContent="SIN LECTURAS";$("device-status").textContent="ERROR DE CONEXIÓN";$("device-status").className="status bad";$("updated").textContent="No se pudo consultar AWS";}
 }
-refresh();setInterval(refresh,2000);
+async function poll() {
+ await refresh();
+ setTimeout(poll, REFRESH_MS);
+}
+poll();
 </script>
 </body>
 </html>

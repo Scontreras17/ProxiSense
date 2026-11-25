@@ -78,6 +78,7 @@ def parser() -> argparse.ArgumentParser:
     count.add_argument("--device", metavar="NOMBRE", help="Nombre del dispositivo en el dashboard.")
     _add_baseline_options(count)
     count.add_argument("--min-cells", default=2, type=int, help="Celdas minimas conectadas para considerar un objeto (filtra ruido).")
+    count.add_argument("--stable-frames", default=2, type=int, help="Tramas consecutivas para confirmar cada lado.")
     
     monitor = actions.add_parser("monitor", help="Servicio de presencia con alertas por Telegram.")
     _add_source_options(monitor, nested=True); _add_baseline_options(monitor)
@@ -123,8 +124,13 @@ def _calibrate(args: argparse.Namespace) -> None:
         with _source_factory(args, 0.2)() as sensor:
             begin = time.monotonic()
             while time.monotonic() - begin < settings.duration_seconds + warmup:
-                frame = sensor.read_rows()
-                if time.monotonic() - begin >= warmup:
+                if args.replay:
+                    frame = sensor.read_rows()
+                else:
+                    previous_frame = sensor.frames_received
+                    sensor.read_rows(maximum_lines=8)
+                    frame = sensor.latest_complete_frame if sensor.frames_received != previous_frame else None
+                if frame is not None and time.monotonic() - begin >= warmup:
                     frames.append(frame)
         origin = "el sensor"
     if len(frames) < 5:
@@ -166,8 +172,8 @@ def main(argv: list[str] | None = None) -> None:
                                 "Ejecuta `test-radar calibrate` con la sala vacia.", args.threshold)
             counter = DoorwayCounter(threshold_mm=args.threshold, entry_side=args.entry_side,
                                      initial_occupancy=args.initial_occupancy, baseline=baseline,
-                                     min_cells=args.min_cells)
-            reporter = Reporter.from_env(args.server, args.device)
+                                     min_cells=args.min_cells, stable_frames=args.stable_frames)
+            reporter = Reporter.from_env(args.server, args.device, heartbeat_seconds=0.5)
             period = max(0.0, args.target_ms / 1000.0)
             logging.info("Conteo experimental iniciado: objetivo %.1f ms (%.1f Hz), lado de entrada %s.",
                          args.target_ms, 1000.0 / period if period else 0.0, args.entry_side)
@@ -185,8 +191,11 @@ def main(argv: list[str] | None = None) -> None:
                         if wait > 0:
                             time.sleep(wait)
                         continue
+                    if previous_frame is not None:
+                        frame = sensor.latest_complete_frame
                     crossing = counter.update(frame)
-                    valid = frame[(frame > 0) & (frame < 4000)]
+                    foreground = counter.foreground_frame
+                    valid = foreground[foreground > 0]
                     nearest = float(valid.min()) if valid.size else None
                     if crossing:
                         direction = crossing["direction"]
@@ -196,7 +205,8 @@ def main(argv: list[str] | None = None) -> None:
                             reporter.event("count_in" if direction == "in" else "count_out", nearest,
                                            message=f"Entradas {crossing['people_in']} · salidas {crossing['people_out']} · ocupacion {crossing['occupancy']}")
                     if reporter is not None:
-                        reporter.heartbeat(frame, nearest, int(counter.snapshot.active_cells), stats=counter.telemetry())
+                        reporter.heartbeat(foreground, nearest, counter.snapshot.active_cells,
+                                           stats=counter.telemetry(), immediate=crossing is not None)
                     now = time.monotonic()
                     if now - last_print >= 1.0:
                         stats = counter.telemetry()

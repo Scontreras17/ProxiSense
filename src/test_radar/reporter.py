@@ -36,7 +36,7 @@ class Reporter:
         threading.Thread(target=self._run, name="proxisense-reporter", daemon=True).start()
 
     @classmethod
-    def from_env(cls, url: str | None = None, device: str | None = None) -> "Reporter | None":
+    def from_env(cls, url: str | None = None, device: str | None = None, *, heartbeat_seconds: float = 5.0) -> "Reporter | None":
         url = url or os.environ.get("PROXISENSE_SERVER_URL", "")
         key = os.environ.get("PROXISENSE_API_KEY", "")
         if not url:
@@ -44,7 +44,7 @@ class Reporter:
         if not key:
             logging.warning("Hay servidor (%s) pero falta PROXISENSE_API_KEY: no se enviaran datos.", url)
             return None
-        return cls(url, key, device or os.environ.get("PROXISENSE_DEVICE"))
+        return cls(url, key, device or os.environ.get("PROXISENSE_DEVICE"), heartbeat_seconds=heartbeat_seconds)
 
     # ------------------------------------------------------------ API para el monitor
     def event(self, kind: str, distance_mm: float | None, silenced: bool = False, message: str | None = None) -> None:
@@ -54,10 +54,10 @@ class Reporter:
             self._events.append(payload)
         self._wake.set()
 
-    def heartbeat(self, frame: np.ndarray | None, nearest_mm: float | None, cells_near: int | None, stats: dict | None = None) -> None:
+    def heartbeat(self, frame: np.ndarray | None, nearest_mm: float | None, cells_near: int | None, stats: dict | None = None, *, immediate: bool = False) -> None:
         """Se puede llamar con cada lectura: solo se envia uno cada `heartbeat_seconds`."""
         now = time.monotonic()
-        if now - self._last_heartbeat < self.heartbeat_seconds:
+        if not immediate and now - self._last_heartbeat < self.heartbeat_seconds:
             return
         self._last_heartbeat = now
         payload = {"device": self.device, "nearest_mm": None if nearest_mm is None else round(float(nearest_mm), 1), "cells_near": cells_near}
