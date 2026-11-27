@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProxiSense | Monitor de aforo</title>
+<title>ProxySense | Monitor de aforo</title>
 <meta name="color-scheme" content="dark">
 <style>
 :root{color-scheme:dark;--bg:#141214;--paper:#fff4dc;--ink:#191418;--hot:#f43b50;--red:#ff6377;--green:#9ee6b2;--muted:#d6c6c4;--edge:#55424a;--title:Impact,"Arial Black",sans-serif;--body:system-ui,sans-serif}
@@ -123,6 +123,26 @@ header::before{background:radial-gradient(circle,#15101545 1.4px,transparent 1.9
 [data-view]:not([hidden])>.view-title{animation:menu-arrival 210ms ease-out both}
 @keyframes menu-arrival{from{opacity:0;transform:translateX(-20px) skewX(-14deg)}to{opacity:1;transform:rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){.navigation a{transition:none}[data-view]:not([hidden])>.view-title{animation:none}}
+
+.brand .proxy-brand{display:flex;align-items:center;gap:.17em;padding:.08em .14em .08em .05em;font-size:clamp(1.15rem,5.6vw,4.1rem);white-space:nowrap;transform:rotate(-3deg)}
+.brand-wordmark{font-style:italic;text-transform:uppercase;letter-spacing:.025em}
+.brand-emblem{display:inline-grid;place-items:center;position:relative;isolation:isolate;width:1.02em;aspect-ratio:1;color:var(--paper);font-size:1.25em;line-height:1;text-shadow:2px 2px #2e1019}
+.brand-emblem::before{content:"";position:absolute;inset:.05em;z-index:-1;background:var(--hot);transform:rotate(12deg) skew(-12deg);border:2px solid var(--paper)}
+.brand-emblem::after{content:"";position:absolute;right:-.04em;top:.14em;width:.15em;height:.21em;background:repeating-linear-gradient(0deg,var(--paper) 0 2px,transparent 2px 5px);transform:rotate(-20deg)}
+.menu-shell{margin:23px 0 26px}
+.menu-shell summary{display:inline-flex;align-items:center;gap:.55em;padding:.35em .83em .35em .35em;background:var(--ink);border:2px solid var(--paper);box-shadow:4px 4px var(--hot);color:var(--paper);cursor:pointer;list-style:none;font:italic 1.4rem var(--title);text-transform:uppercase;transform:rotate(-2deg)}
+.menu-shell summary::-webkit-details-marker{display:none}
+.menu-bars{display:block;width:1.12em;height:1em;background:linear-gradient(var(--paper),var(--paper)) center/56% 2px no-repeat,var(--hot);position:relative}
+.menu-bars::before,.menu-bars::after{content:"";position:absolute;left:22%;right:22%;height:2px;background:var(--paper)}
+.menu-bars::before{top:28%}
+.menu-bars::after{bottom:28%}
+.menu-shell[open] summary{color:var(--ink);background:var(--paper)}
+.menu-shell .navigation{margin:16px 0 2px}
+.menu-shell[open] .navigation a{animation:menu-option-in 195ms ease-out both}
+.menu-shell[open] .navigation a:nth-child(2){animation-delay:35ms}
+.menu-shell[open] .navigation a:nth-child(3){animation-delay:70ms}
+@keyframes menu-option-in{from{opacity:0;translate:-14px 0}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.menu-shell[open] .navigation a{animation:none}}
 </style>
 </head>
 <body>
@@ -194,15 +214,18 @@ header::before{background:radial-gradient(circle,#15101545 1.4px,transparent 1.9
 </div>
 <main>
 <header>
- <div class="brand"><div><h1><span class="wordmark-initial">P</span>ROXISENSE</h1><small>Monitoreo de ocupación sin cámaras</small></div></div>
+ <div class="brand"><div><h1 class="proxy-brand"><span class="brand-emblem" aria-hidden="true">P</span><span class="brand-wordmark">ProxySense</span></h1><small>Monitoreo de ocupación sin cámaras</small></div></div>
  <div class="header-right"><span id="device-status" class="status">CONECTANDO</span><span id="updated" class="updated">Esperando datos</span></div>
 </header>
-<nav class="navigation" aria-label="Secciones de ProxiSense">
+<details class="menu-shell" id="section-menu">
+ <summary id="section-toggle"><span class="menu-bars" aria-hidden="true"></span><span>Menú</span></summary>
+ <nav class="navigation" aria-label="Secciones de ProxySense">
  <a href="#cliente" aria-current="page">Vista cliente</a>
  <a href="#tecnica">Vista técnica</a>
  <a href="#como-funciona">Cómo funciona</a>
  <button type="button" id="menu-sound" aria-pressed="false">Sonido del menú</button>
-</nav>
+ </nav>
+</details>
 <section id="cliente" data-view aria-labelledby="cliente-title">
 <h2 id="cliente-title" class="view-title">Ocupación en vivo</h2>
 <section class="metrics">
@@ -251,7 +274,7 @@ header::before{background:radial-gradient(circle,#15101545 1.4px,transparent 1.9
 </section>
 <section id="como-funciona" data-view aria-labelledby="info-title" hidden>
  <h2 id="info-title" class="view-title">Cómo funciona</h2>
- <p class="intro">El sensor LiDAR mide distancias en 64 zonas por donde se cruza la puerta. ProxiSense analiza cómo se mueve la detección entre esas zonas para decidir el sentido del cruce.</p>
+ <p class="intro">El sensor LiDAR mide distancias en 64 zonas por donde se cruza la puerta. ProxySense analiza cómo se mueve la detección entre esas zonas para decidir el sentido del cruce.</p>
  <div class="explain-grid">
   <article class="explanation"><h3>Entrada</h3><p>Cuando alguien cruza hacia dentro, el sistema suma una entrada y aumenta en uno la ocupación estimada.</p></article>
   <article class="explanation"><h3>Salida</h3><p>Cuando alguien cruza hacia fuera, el sistema suma una salida y reduce la ocupación estimada hasta un mínimo de cero.</p></article>
@@ -263,7 +286,7 @@ header::before{background:radial-gradient(circle,#15101545 1.4px,transparent 1.9
 <button class="help-launch" id="help-open" type="button" aria-haspopup="dialog"><img id="help-launch-avatar" class="help-launch-avatar" alt="" hidden>Ayuda</button>
 <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
  <div class="help-head">
-  <h2 id="help-title">Ayudante de ProxiSense</h2>
+  <h2 id="help-title">Ayudante de ProxySense</h2>
   <form method="dialog"><button class="help-close" aria-label="Cerrar ayuda" autofocus>×</button></form>
  </div>
  <div class="help-speaker">
@@ -298,6 +321,8 @@ function showView() {
 window.addEventListener("hashchange", showView);
 showView();
 
+const sectionMenu = document.getElementById("section-menu");
+const sectionToggle = document.getElementById("section-toggle");
 const menuSound = document.getElementById("menu-sound");
 const AudioEngine = window.AudioContext ?? window.webkitAudioContext;
 let audioContext;
@@ -337,7 +362,19 @@ navigation.forEach(link => {
  link.addEventListener("pointerenter", event => {
   if (event.pointerType === "mouse") playMenuSound(310, 250);
  });
- link.addEventListener("click", () => playMenuSound(460, 720));
+ link.addEventListener("click", () => {
+  playMenuSound(460, 720);
+  sectionMenu.open = false;
+  sectionToggle.focus();
+ });
+});
+
+sectionMenu.addEventListener("keydown", event => {
+ if (event.key === "Escape" && sectionMenu.open) {
+  event.preventDefault();
+  sectionMenu.open = false;
+  sectionToggle.focus();
+ }
 });
 
 const REFRESH_MS = 500;
@@ -466,7 +503,7 @@ pollFallback();
 
 const helpAnswers = {
  purpose: "¡Para saber cuántas personas hay dentro! El panel te muestra la ocupación estimada y los cruces registrados.",
- sensor: "El LiDAR mide distancias en 64 zonas. Cuando una detección cruza la puerta, ProxiSense usa su recorrido para decidir en qué sentido pasó.",
+ sensor: "El LiDAR mide distancias en 64 zonas. Cuando una detección cruza la puerta, ProxySense usa su recorrido para decidir en qué sentido pasó.",
  crossings: "Si alguien cruza hacia dentro, suma una entrada. Si cruza hacia fuera, suma una salida. Esos totales corresponden a la sesión.",
  occupancy: "Partimos de la ocupación configurada al iniciar. Cada entrada suma uno y cada salida resta uno, hasta un mínimo de cero."
 };
