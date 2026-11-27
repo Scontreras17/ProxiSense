@@ -6,48 +6,80 @@
 <title>ProxiSense | Monitor de aforo</title>
 <meta name="color-scheme" content="dark">
 <style>
-:root{--bg:#0b1220;--surface:#111c2e;--surface2:#16243a;--line:#263750;--text:#e7edf5;--muted:#91a1b7;--accent:#60a5fa;--green:#34d399;--red:#fb7185;--amber:#fbbf24;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans)}main{max-width:1400px;margin:auto;padding:28px}
-header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border-radius:12px;background:#1d3554;border:1px solid #35577f;display:grid;place-items:center;color:#bfdbfe;font:700 21px var(--mono)}h1{font-size:19px;letter-spacing:.12em;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.13em;margin-top:3px}.header-right{display:flex;align-items:center;gap:14px}.status{display:inline-flex;align-items:center;gap:8px;border:1px solid #23634f;background:#102b27;color:var(--green);padding:7px 11px;border-radius:30px;font:600 10px var(--mono);letter-spacing:.06em}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.status.bad{color:var(--red);border-color:#713448;background:#301b29}.updated{font-size:11px;color:var(--muted)}
-.section-title{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#a9bad0;margin:0}.muted{color:var(--muted)}.mono{font-family:var(--mono)}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}.metric,.panel{background:var(--surface);border:1px solid var(--line);border-radius:13px}.metric{padding:17px 18px}.metric-label{color:var(--muted);font:10px var(--mono);letter-spacing:.09em;text-transform:uppercase}.metric-value{font:700 29px var(--mono);letter-spacing:-.04em;margin-top:7px}.metric-sub{font-size:11px;color:var(--muted);margin-top:4px}
-.panel{padding:18px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.eyebrow{font:10px var(--mono);color:var(--muted);letter-spacing:.08em}
-.radar-wrap{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,290px);margin:auto;padding:10px;background:#0b1525;border:1px solid var(--line);border-radius:11px}.sensor-cell{aspect-ratio:1;border-radius:4px;background:#1b2b40}.zone-labels{display:flex;justify-content:space-between;width:min(100%,290px);margin:8px auto 0;color:var(--muted);font-size:11px}.radar-legend{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:var(--muted);font-size:10px}.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px}.radar-note{font-size:10px;color:var(--muted);margin:12px 2px 0;line-height:1.5}
-.timeline{display:flex;flex-direction:column;max-height:340px;overflow:auto}.event{display:grid;grid-template-columns:76px 10px 1fr;gap:11px;padding:11px 3px;border-bottom:1px solid var(--line)}.event:last-child{border-bottom:0}.event time{font:10px var(--mono);color:var(--muted);padding-top:2px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:5px}.dot.out{background:var(--red)}.dot.alert{background:var(--amber)}.event-title{font:600 11px var(--mono)}.event-desc{font-size:11px;color:var(--muted);margin-top:3px}.empty{font-size:12px;color:var(--muted);padding:14px 2px}
-.chart{width:100%;height:auto;display:block}.chart-legend{display:flex;gap:16px;color:var(--muted);font-size:10px;margin-top:8px}.chart-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}.table-wrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:11px}th{font:10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}td:last-child{color:var(--muted)}
-.diagnostics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.diag{padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--surface2)}.diag span{display:block;font:10px var(--mono);color:var(--muted);text-transform:uppercase}.diag strong{display:block;font:600 14px var(--mono);margin-top:6px}
-@media(max-width:900px){main{padding:17px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){main{padding:12px}header{align-items:flex-start}.header-right{align-items:flex-end;flex-direction:column;gap:7px}h1{font-size:16px}.metrics{gap:8px}.metric{padding:12px}.metric-value{font-size:23px}.panel{padding:13px}.diagnostics{grid-template-columns:1fr 1fr}.event{grid-template-columns:64px 9px 1fr;gap:8px}}
-main{max-width:1160px}
-.brand small{font-size:13px;letter-spacing:0}
-.metrics{grid-template-columns:1.4fr 1fr 1fr}
-.metric{padding:22px 24px}
-.metric:first-child{background:linear-gradient(135deg,#172f4b,#122438);border-color:#35577f}
-.metric-label{font:600 13px var(--sans);text-transform:none;letter-spacing:0}
-.metric-value{font-size:40px;margin-top:12px}
-.metric-sub{font-size:12px}
-.recent{margin-bottom:16px}
-.recent h2{font-size:17px;margin:0 0 8px}
-.technical{border:1px solid var(--line);border-radius:13px;margin-bottom:20px}
-.technical summary{padding:16px 18px;cursor:pointer;font-weight:600}
-.technical[open]{padding:0 14px 14px}
-.technical[open] summary{padding-inline:4px}
-.technical-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
-@media(max-width:600px){
+:root{color-scheme:dark;--bg:#141214;--paper:#fff4dc;--ink:#191418;--hot:#f43b50;--red:#ff6377;--green:#9ee6b2;--muted:#d6c6c4;--edge:#55424a;--title:Impact,"Arial Black",sans-serif;--body:system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--paper);font:16px/1.5 var(--body);background:radial-gradient(circle,#ffffff12 1px,transparent 1.5px) 0 0/10px 10px,var(--bg)}
+main{width:min(1120px,100% - 40px);margin:auto;padding:28px 0 48px}
+header{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:32px 26px 26px;background:var(--hot);color:var(--ink);overflow:hidden}
+header::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(138deg,transparent 0 16px,#18121626 17px 19px,transparent 20px 25px);clip-path:polygon(68% 0,100% 0,100% 100%,42% 100%)}
+.brand h1{display:inline-block;margin:0;padding:0 .26em .05em;background:var(--ink);color:var(--paper);font:italic clamp(2.4rem,7vw,5.2rem)/1.05 var(--title);letter-spacing:.035em;transform:rotate(-3deg)}
+.brand small{display:block;margin-top:15px;font-weight:750}
+.header-right{display:grid;gap:6px;justify-items:end;text-align:right}
+.status{padding:5px 10px;background:var(--paper);font-size:.72rem;font-weight:850;white-space:nowrap}
+.status.bad{background:var(--ink);color:var(--red)}
+.updated{font-size:.8rem;font-weight:700}
+.navigation{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px}
+.navigation a{padding:8px 14px;color:var(--paper);background:#292126;text-decoration:none;font-weight:800;border-bottom:3px solid var(--edge)}
+.navigation a[aria-current=page]{background:var(--paper);color:var(--ink);border-color:var(--red)}
+a:focus-visible,[tabindex="-1"]:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.view-title{display:table;margin:0 0 19px;padding:4px 13px;background:var(--paper);color:var(--ink);font:italic 2rem/1.15 var(--title);transform:rotate(-2deg)}
+.metrics{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px;margin-bottom:18px}
+.metric,.panel,.explanation{min-width:0;padding:20px;background:#221b20;border:1px solid var(--edge);box-shadow:4px 4px 0 #0a090a}
+.metric:first-child{background:var(--hot);color:var(--ink);border-color:var(--hot);box-shadow:5px 5px 0 var(--paper)}
+.metric-label{font-weight:800}
+.metric-value{font:italic clamp(2.4rem,7vw,4.2rem)/1 var(--title);margin:8px 0}
+.metric-sub,.radar-note,.empty{color:var(--muted);font-size:.9rem}
+.metric:first-child .metric-sub{color:var(--ink)}
+.recent h2,.section-title,.explanation h3{margin:0;font-size:1.04rem}
+.timeline,.table-wrap{overflow:auto}
+.timeline{max-height:310px}
+.event{display:grid;grid-template-columns:auto 10px 1fr;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--edge)}
+.event:last-child{border-bottom:0}
+.event time,.event-desc,.eyebrow{font-size:.8rem;color:var(--muted)}
+.event-title{font-weight:800}
+.dot,.legend-dot,.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green)}
+.dot.out{background:var(--red)}
+.technical-grid,.explain-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.panel-head,.radar-legend,.zone-labels,.chart-legend{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.radar-wrap{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,270px);margin:0 auto 12px}
+.sensor-cell{aspect-ratio:1;background:#372831;border-radius:3px}
+.radar-legend,.zone-labels,.chart-legend{font-size:.8rem;color:var(--muted)}
+.legend-dot{background:var(--red);margin-right:6px}
+.chart{width:100%;height:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--edge);white-space:nowrap}
+.diagnostics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.diag{padding:10px;background:#31252c}
+.diag span,.diag strong{display:block}
+.diag span{font-size:.8rem;color:var(--muted)}
+.explanation{border-top:4px solid var(--hot)}
+.explanation p{margin:.5em 0 0;color:var(--muted)}
+.intro{max-width:65ch;margin:0 0 18px}
+@media(max-width:620px){
+ main{width:calc(100% - 24px);padding-top:12px}
+ header{align-items:flex-start;flex-direction:column;padding:22px 16px;gap:12px}
+ .header-right{justify-items:start;text-align:left}
  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .metric:first-child{grid-column:1/-1}
- .metric{padding:16px}
- .metric-value{font-size:32px}
- .technical-grid{grid-template-columns:1fr}
+ .metric,.panel,.explanation{padding:14px}
+ .technical-grid,.explain-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 <main>
 <header>
- <div class="brand"><div class="mark">P</div><div><h1>PROXISENSE</h1><small>Monitoreo de ocupación sin cámaras</small></div></div>
+ <div class="brand"><div><h1>PROXISENSE</h1><small>Monitoreo de ocupación sin cámaras</small></div></div>
  <div class="header-right"><span id="device-status" class="status">CONECTANDO</span><span id="updated" class="updated">Esperando datos</span></div>
 </header>
+<nav class="navigation" aria-label="Secciones de ProxiSense">
+ <a href="#cliente" aria-current="page">Vista cliente</a>
+ <a href="#tecnica">Vista técnica</a>
+ <a href="#como-funciona">Cómo funciona</a>
+</nav>
+<section id="cliente" data-view aria-labelledby="cliente-title">
+<h2 id="cliente-title" class="view-title">Ocupación en vivo</h2>
 <section class="metrics">
  <article class="metric"><div class="metric-label">Ocupación estimada</div><div class="metric-value" id="metric-occupancy">—</div><div class="metric-sub">Personas dentro según el contador</div></article>
  <article class="metric"><div class="metric-label">Entradas de la sesión</div><div class="metric-value" id="metric-in" style="color:var(--green)">—</div><div class="metric-sub">Cruces detectados hacia dentro</div></article>
@@ -58,8 +90,9 @@ main{max-width:1160px}
  <h2 id="recent-title">Actividad reciente</h2>
  <div id="movement-history" class="timeline"><p class="empty">Esperando entradas y salidas.</p></div>
 </section>
-<details class="technical">
- <summary>Vista técnica</summary>
+</section>
+<section id="tecnica" data-view aria-labelledby="tecnica-title" hidden>
+<h2 id="tecnica-title" class="view-title">Vista técnica</h2>
 <section class="technical-grid">
  <article class="panel">
   <div class="panel-head"><h2 class="section-title">Matriz LiDAR 8×8</h2><span class="eyebrow" id="radar-state">SIN LECTURAS</span></div>
@@ -90,10 +123,33 @@ main{max-width:1160px}
   <div class="diag"><span>Estado de conexión</span><strong id="diag-connection">—</strong></div>
  </div>
 </section>
-</details>
+</section>
+<section id="como-funciona" data-view aria-labelledby="info-title" hidden>
+ <h2 id="info-title" class="view-title">Cómo funciona</h2>
+ <p class="intro">El sensor LiDAR mide distancias en 64 zonas por donde se cruza la puerta. ProxiSense analiza cómo se mueve la detección entre esas zonas para decidir el sentido del cruce.</p>
+ <div class="explain-grid">
+  <article class="explanation"><h3>Entrada</h3><p>Cuando alguien cruza hacia dentro, el sistema suma una entrada y aumenta en uno la ocupación estimada.</p></article>
+  <article class="explanation"><h3>Salida</h3><p>Cuando alguien cruza hacia fuera, el sistema suma una salida y reduce la ocupación estimada hasta un mínimo de cero.</p></article>
+  <article class="explanation"><h3>Ocupación estimada</h3><p>Parte del número indicado al iniciar el contador y cambia con cada cruce. Las entradas y salidas corresponden a la sesión actual. El historial conserva cruces anteriores.</p></article>
+  <article class="explanation"><h3>Estado del sensor</h3><p>«Sensor en línea» indica que llegaron datos recientes. Si aparece «Sin señal», los números visibles pueden corresponder a la última lectura recibida.</p></article>
+ </div>
+</section>
 </main>
 <script>
 "use strict";
+const views = [...document.querySelectorAll("[data-view]")];
+const navigation = [...document.querySelectorAll(".navigation a")];
+function showView() {
+ const selected = views.find(view => "#" + view.id === window.location.hash) ?? views[0];
+ views.forEach(view => { view.hidden = view !== selected; });
+ navigation.forEach(link => {
+  if (link.hash === "#" + selected.id) link.setAttribute("aria-current", "page");
+  else link.removeAttribute("aria-current");
+ });
+}
+window.addEventListener("hashchange", showView);
+showView();
+
 const REFRESH_MS = 500;
 const requestedDevice = new URLSearchParams(window.location.search).get("device");
 let state = null;
@@ -128,7 +184,7 @@ function renderMatrix(device) {
  sensorCells.forEach((cell, index) => {
   const distance = frame?.[index];
   const valid = Number.isFinite(distance) && distance > 0 && distance < 4000;
-  cell.style.backgroundColor = valid ? `hsl(198 78% ${54 - distance / 160}%)` : "";
+  cell.style.backgroundColor = valid ? `hsl(351 85% ${54 - distance / 160}%)` : "";
   cell.title = valid ? fmtMM(distance) : "Sin detección";
  });
  $("sensor-grid").setAttribute("aria-label", frame ? "Matriz LiDAR con distancias por zona" : "Sin matriz reciente");
@@ -146,7 +202,7 @@ function renderActivity(){
  const box=$("activity-chart");clear(box);const hours=state?.hourly||[],max=Math.max(1,...hours.map(h=>(h.entries||0)+(h.exits||0)));
  if(!hours.length||hours.every(h=>!(h.entries||h.exits))){box.appendChild(node("p","empty","Sin entradas o salidas registradas en las últimas 24 horas."));return;}
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 600 190");svg.setAttribute("class","chart");svg.setAttribute("role","img");svg.setAttribute("aria-label","Entradas y salidas por hora");
- for(let i=0;i<24;i++){const h=hours[i]||{},x=i*25+4,w=8,a=(h.entries||0)/max*135,b=(h.exits||0)/max*135;for(const [v,color,offset] of [[a,"#34d399",0],[b,"#fb7185",9]]){const rect=document.createElementNS(ns,"rect");rect.setAttribute("x",x+offset);rect.setAttribute("y",158-v);rect.setAttribute("width",w);rect.setAttribute("height",Math.max(1,v));rect.setAttribute("rx",2);rect.setAttribute("fill",color);svg.appendChild(rect);}}
+ for(let i=0;i<24;i++){const h=hours[i]||{},x=i*25+4,w=8,a=(h.entries||0)/max*135,b=(h.exits||0)/max*135;for(const [v,color,offset] of [[a,"#9ee6b2",0],[b,"#ff6377",9]]){const rect=document.createElementNS(ns,"rect");rect.setAttribute("x",x+offset);rect.setAttribute("y",158-v);rect.setAttribute("width",w);rect.setAttribute("height",Math.max(1,v));rect.setAttribute("rx",2);rect.setAttribute("fill",color);svg.appendChild(rect);}}
  const axis=document.createElementNS(ns,"line");axis.setAttribute("x1",0);axis.setAttribute("x2",600);axis.setAttribute("y1",159);axis.setAttribute("y2",159);axis.setAttribute("stroke","#34465e");svg.appendChild(axis);
  [0,6,12,18,23].forEach(i=>{const t=document.createElementNS(ns,"text");t.setAttribute("x",i*25+8);t.setAttribute("y",179);t.setAttribute("fill","#91a1b7");t.setAttribute("font-size","10");t.textContent=hours[i]?.hour_start?new Date(hours[i].hour_start).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";svg.appendChild(t);});
  box.appendChild(svg);
