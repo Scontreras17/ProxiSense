@@ -95,43 +95,89 @@ main{padding-bottom:90px}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 
 body{background:#181217}
-.starfield{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(146deg,#681421 0%,#30141e 45%,#171216 80%);z-index:0}
-.starfield span{position:absolute;left:var(--x);top:var(--y);width:var(--size);aspect-ratio:1;background:#ffc9bb;opacity:.32;clip-path:polygon(50% 0,61% 35%,98% 35%,69% 57%,80% 94%,50% 72%,20% 94%,31% 57%,2% 35%,39% 35%);animation:star-drift var(--speed) var(--delay) ease-in-out infinite alternate}
-.starfield span:nth-child(3n){background:#ff5472;opacity:.55}
+.starfield{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#120e10;z-index:0}
+.starfield svg{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:auto;color:#ae1025;animation:star-drift var(--speed) var(--delay) ease-in-out infinite alternate}
+.starfield svg:nth-of-type(3n){color:#d21a30}
+.starfield svg:nth-of-type(4n){color:#750b1e}
+.starfield .star-template{width:0;height:0;animation:none}
+.navigation a{padding-inline:20px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);border:0}
+.navigation a[aria-current=page]{background:var(--hot);color:var(--ink)}
+.navigation a:focus-visible{outline:0;box-shadow:inset 0 0 0 3px var(--paper)}
+header{box-shadow:6px 6px 0 #160b11}
 main{position:relative}
 header::before{background:radial-gradient(circle,#15101545 1.4px,transparent 1.9px) 0 0/8px 8px}
 .brand h1{font-size:clamp(1.65rem,6vw,4.35rem);padding-left:.13em;letter-spacing:.015em;transform:rotate(-4deg) skewX(-5deg);white-space:nowrap}
 .wordmark-initial{display:inline-block;color:var(--hot);font-size:1.38em;line-height:.8;transform:rotate(-7deg);margin-right:.035em}
-@keyframes star-drift{from{transform:translate(-26px,40px) rotate(var(--turn)) scale(.8)}to{transform:translate(48px,-63px) rotate(calc(var(--turn) + 90deg)) scale(1.12)}}
-@media(prefers-reduced-motion:reduce){.starfield span{animation:none;transform:rotate(var(--turn))}}
+@keyframes star-drift{from{transform:translate(-50%,-50%) translate(-12px,18px) rotate(var(--turn))}to{transform:translate(-50%,-50%) translate(23px,-27px) rotate(calc(var(--turn) + 18deg))}}
+@media(prefers-reduced-motion:reduce){.starfield svg{animation:none;transform:translate(-50%,-50%) rotate(var(--turn))}}
 </style>
 </head>
 <body>
 <div class="starfield" aria-hidden="true">
- <span style="--x:11%;--y:8%;--size:9px;--delay:-0s;--speed:13s;--turn:-47deg"></span>
- <span style="--x:48%;--y:37%;--size:16px;--delay:-1.37s;--speed:14s;--turn:-16deg"></span>
- <span style="--x:85%;--y:66%;--size:23px;--delay:-2.74s;--speed:15s;--turn:15deg"></span>
- <span style="--x:23%;--y:95%;--size:30px;--delay:-4.11s;--speed:16s;--turn:46deg"></span>
- <span style="--x:60%;--y:26%;--size:10px;--delay:-5.48s;--speed:17s;--turn:-18deg"></span>
- <span style="--x:97%;--y:55%;--size:17px;--delay:-6.8500000000000005s;--speed:18s;--turn:13deg"></span>
- <span style="--x:35%;--y:84%;--size:24px;--delay:-8.22s;--speed:19s;--turn:44deg"></span>
- <span style="--x:72%;--y:15%;--size:31px;--delay:-9.59s;--speed:20s;--turn:-20deg"></span>
- <span style="--x:10%;--y:44%;--size:11px;--delay:-10.96s;--speed:21s;--turn:11deg"></span>
- <span style="--x:47%;--y:73%;--size:18px;--delay:-12.330000000000002s;--speed:13s;--turn:42deg"></span>
- <span style="--x:84%;--y:4%;--size:25px;--delay:-13.700000000000001s;--speed:14s;--turn:-22deg"></span>
- <span style="--x:22%;--y:33%;--size:32px;--delay:-15.07s;--speed:15s;--turn:9deg"></span>
- <span style="--x:59%;--y:62%;--size:12px;--delay:-16.44s;--speed:16s;--turn:40deg"></span>
- <span style="--x:96%;--y:91%;--size:19px;--delay:-17.810000000000002s;--speed:17s;--turn:-24deg"></span>
- <span style="--x:34%;--y:22%;--size:26px;--delay:-19.18s;--speed:18s;--turn:7deg"></span>
- <span style="--x:71%;--y:51%;--size:33px;--delay:-20.55s;--speed:19s;--turn:38deg"></span>
- <span style="--x:9%;--y:80%;--size:13px;--delay:-21.92s;--speed:20s;--turn:-26deg"></span>
- <span style="--x:46%;--y:11%;--size:20px;--delay:-23.290000000000003s;--speed:21s;--turn:5deg"></span>
- <span style="--x:83%;--y:40%;--size:27px;--delay:-24.660000000000004s;--speed:13s;--turn:36deg"></span>
- <span style="--x:21%;--y:69%;--size:34px;--delay:-26.03s;--speed:14s;--turn:-28deg"></span>
- <span style="--x:58%;--y:0%;--size:14px;--delay:-27.400000000000002s;--speed:15s;--turn:3deg"></span>
- <span style="--x:95%;--y:29%;--size:21px;--delay:-28.770000000000003s;--speed:16s;--turn:34deg"></span>
- <span style="--x:33%;--y:58%;--size:28px;--delay:-30.14s;--speed:17s;--turn:-30deg"></span>
- <span style="--x:70%;--y:87%;--size:35px;--delay:-31.51s;--speed:18s;--turn:1deg"></span>
+ <svg class="star-template" xmlns="http://www.w3.org/2000/svg"><defs><g id="layered-star">
+  <polygon points="0,-48 13,-17 46,-15 21,7 28,39 0,22 -28,39 -21,7 -46,-15 -13,-17" fill="#110d10"/>
+  <polygon points="0,-48 13,-17 46,-15 21,7 28,39 0,22 -28,39 -21,7 -46,-15 -13,-17" fill="currentColor" transform="scale(.89)"/>
+  <polygon points="0,-48 13,-17 46,-15 21,7 28,39 0,22 -28,39 -21,7 -46,-15 -13,-17" fill="#110d10" transform="scale(.69)"/>
+  <polygon points="0,-48 13,-17 46,-15 21,7 28,39 0,22 -28,39 -21,7 -46,-15 -13,-17" fill="currentColor" transform="scale(.52)"/>
+  <polygon points="0,-48 13,-17 46,-15 21,7 28,39 0,22 -28,39 -21,7 -46,-15 -13,-17" fill="#110d10" transform="scale(.34)"/>
+  <polygon points="0,-48 13,-17 46,-15 21,7 28,39 0,22 -28,39 -21,7 -46,-15 -13,-17" fill="currentColor" transform="scale(.19)"/>
+ </g></defs></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:-2%;--y:-4%;--size:clamp(110px,17vw,290px);--delay:-0.00s;--speed:18s;--turn:-55deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:14%;--y:3%;--size:clamp(129px,21vw,355px);--delay:-1.17s;--speed:19s;--turn:-14deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:30%;--y:-2%;--size:clamp(148px,25vw,420px);--delay:-2.34s;--speed:20s;--turn:27deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:46%;--y:5%;--size:clamp(167px,29vw,485px);--delay:-3.51s;--speed:21s;--turn:-42deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:62%;--y:0%;--size:clamp(186px,33vw,290px);--delay:-4.68s;--speed:22s;--turn:-1deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:78%;--y:7%;--size:clamp(110px,37vw,355px);--delay:-5.85s;--speed:23s;--turn:40deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:83%;--y:2%;--size:clamp(129px,17vw,420px);--delay:-7.02s;--speed:24s;--turn:-29deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:99%;--y:-3%;--size:clamp(148px,21vw,485px);--delay:-8.19s;--speed:25s;--turn:12deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:3%;--y:21%;--size:clamp(167px,25vw,290px);--delay:-9.36s;--speed:26s;--turn:53deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:19%;--y:16%;--size:clamp(186px,29vw,355px);--delay:-10.53s;--speed:27s;--turn:-16deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:35%;--y:23%;--size:clamp(110px,33vw,420px);--delay:-11.70s;--speed:28s;--turn:25deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:40%;--y:18%;--size:clamp(129px,37vw,485px);--delay:-12.87s;--speed:29s;--turn:-44deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:56%;--y:13%;--size:clamp(148px,17vw,290px);--delay:-14.04s;--speed:18s;--turn:-3deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:72%;--y:20%;--size:clamp(167px,21vw,355px);--delay:-15.21s;--speed:19s;--turn:38deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:88%;--y:15%;--size:clamp(186px,25vw,420px);--delay:-16.38s;--speed:20s;--turn:-31deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:104%;--y:22%;--size:clamp(110px,29vw,485px);--delay:-17.55s;--speed:21s;--turn:10deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:8%;--y:34%;--size:clamp(129px,33vw,290px);--delay:-18.72s;--speed:22s;--turn:51deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:13%;--y:41%;--size:clamp(148px,37vw,355px);--delay:-19.89s;--speed:23s;--turn:-18deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:29%;--y:36%;--size:clamp(167px,17vw,420px);--delay:-21.06s;--speed:24s;--turn:23deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:45%;--y:31%;--size:clamp(186px,21vw,485px);--delay:-22.23s;--speed:25s;--turn:-46deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:61%;--y:38%;--size:clamp(110px,25vw,290px);--delay:-23.40s;--speed:26s;--turn:-5deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:77%;--y:33%;--size:clamp(129px,29vw,355px);--delay:-24.57s;--speed:27s;--turn:36deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:82%;--y:40%;--size:clamp(148px,33vw,420px);--delay:-25.74s;--speed:28s;--turn:-33deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:98%;--y:35%;--size:clamp(167px,37vw,485px);--delay:-26.91s;--speed:29s;--turn:8deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:2%;--y:47%;--size:clamp(186px,17vw,290px);--delay:-28.08s;--speed:18s;--turn:49deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:18%;--y:54%;--size:clamp(110px,21vw,355px);--delay:-29.25s;--speed:19s;--turn:-20deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:34%;--y:49%;--size:clamp(129px,25vw,420px);--delay:-30.42s;--speed:20s;--turn:21deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:50%;--y:56%;--size:clamp(148px,29vw,485px);--delay:-31.59s;--speed:21s;--turn:-48deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:55%;--y:51%;--size:clamp(167px,33vw,290px);--delay:-32.76s;--speed:22s;--turn:-7deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:71%;--y:58%;--size:clamp(186px,37vw,355px);--delay:-33.93s;--speed:23s;--turn:34deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:87%;--y:53%;--size:clamp(110px,17vw,420px);--delay:-35.10s;--speed:24s;--turn:-35deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:103%;--y:48%;--size:clamp(129px,21vw,485px);--delay:-36.27s;--speed:25s;--turn:6deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:7%;--y:72%;--size:clamp(148px,25vw,290px);--delay:-37.44s;--speed:26s;--turn:47deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:12%;--y:67%;--size:clamp(167px,29vw,355px);--delay:-38.61s;--speed:27s;--turn:-22deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:28%;--y:74%;--size:clamp(186px,33vw,420px);--delay:-39.78s;--speed:28s;--turn:19deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:44%;--y:69%;--size:clamp(110px,37vw,485px);--delay:-40.95s;--speed:29s;--turn:-50deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:60%;--y:64%;--size:clamp(129px,17vw,290px);--delay:-42.12s;--speed:18s;--turn:-9deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:76%;--y:71%;--size:clamp(148px,21vw,355px);--delay:-43.29s;--speed:19s;--turn:32deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:92%;--y:66%;--size:clamp(167px,25vw,420px);--delay:-44.46s;--speed:20s;--turn:-37deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:97%;--y:73%;--size:clamp(186px,29vw,485px);--delay:-45.63s;--speed:21s;--turn:4deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:1%;--y:85%;--size:clamp(110px,33vw,290px);--delay:-46.80s;--speed:22s;--turn:45deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:17%;--y:92%;--size:clamp(129px,37vw,355px);--delay:-47.97s;--speed:23s;--turn:-24deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:33%;--y:87%;--size:clamp(148px,17vw,420px);--delay:-49.14s;--speed:24s;--turn:17deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:49%;--y:82%;--size:clamp(167px,21vw,485px);--delay:-50.31s;--speed:25s;--turn:-52deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:54%;--y:89%;--size:clamp(186px,25vw,290px);--delay:-51.48s;--speed:26s;--turn:-11deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:70%;--y:84%;--size:clamp(110px,29vw,355px);--delay:-52.65s;--speed:27s;--turn:30deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:86%;--y:91%;--size:clamp(129px,33vw,420px);--delay:-53.82s;--speed:28s;--turn:-39deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:102%;--y:86%;--size:clamp(148px,37vw,485px);--delay:-54.99s;--speed:29s;--turn:2deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:6%;--y:98%;--size:clamp(167px,17vw,290px);--delay:-56.16s;--speed:18s;--turn:43deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:22%;--y:105%;--size:clamp(186px,21vw,355px);--delay:-57.33s;--speed:19s;--turn:-26deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:27%;--y:100%;--size:clamp(110px,25vw,420px);--delay:-58.50s;--speed:20s;--turn:15deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:43%;--y:107%;--size:clamp(129px,29vw,485px);--delay:-59.67s;--speed:21s;--turn:-54deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:59%;--y:102%;--size:clamp(148px,33vw,290px);--delay:-60.84s;--speed:22s;--turn:-13deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:75%;--y:109%;--size:clamp(167px,37vw,355px);--delay:-62.01s;--speed:23s;--turn:28deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:91%;--y:104%;--size:clamp(186px,17vw,420px);--delay:-63.18s;--speed:24s;--turn:-41deg"><use href="#layered-star"/></svg>
+ <svg viewBox="-52 -52 104 104" style="--x:96%;--y:99%;--size:clamp(110px,21vw,485px);--delay:-64.35s;--speed:25s;--turn:0deg"><use href="#layered-star"/></svg>
 </div>
 <main>
 <header>
