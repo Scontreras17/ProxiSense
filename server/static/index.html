@@ -65,6 +65,34 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--edge);white-spac
  .metric,.panel,.explanation{padding:14px}
  .technical-grid,.explain-grid{grid-template-columns:1fr}
 }
+
+.metric:first-child{position:relative;isolation:isolate;overflow:hidden}
+.metric:first-child::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,#19141842 1.5px,transparent 2px) 0 0/8px 8px;clip-path:polygon(83% 0,100% 0,100% 100%,65% 100%)}
+.metric:first-child .metric-value{font-size:clamp(4rem,10vw,7rem)}
+.metric-arrow{display:inline-block;margin-right:.35rem;color:var(--green)}
+.metric-arrow.out{color:var(--red)}
+.event.fresh{animation:crossing-flash 1.3s ease-out}
+@keyframes crossing-flash{from{background:#f43b504d}to{background:transparent}}
+@media(prefers-reduced-motion:reduce){.event.fresh{animation:none}}
+.help-launch,.help-question,.help-close{font:inherit;font-weight:800;cursor:pointer;border:1px solid var(--paper)}
+.help-launch{position:fixed;z-index:2;right:18px;bottom:18px;padding:9px 14px;background:var(--hot);color:var(--ink);box-shadow:4px 4px 0 var(--paper)}
+main{padding-bottom:90px}
+.help-dialog{width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:20px;background:#221b20;color:var(--paper);border:2px solid var(--paper);box-shadow:7px 7px 0 var(--hot)}
+.help-dialog::backdrop{background:#100b10bd}
+.help-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.help-head h2{margin:0;font:italic 2rem var(--title)}
+.help-close,.help-question{padding:6px 10px;background:var(--paper);color:var(--ink)}
+.help-speaker{display:flex;align-items:start;gap:12px;margin:18px 0}
+.help-avatar,.help-launch-avatar{width:60px;aspect-ratio:1;object-fit:cover;border:1px solid var(--paper)}
+.help-launch-avatar{width:24px;margin-right:7px;vertical-align:middle}
+.help-bubble{position:relative;flex:1;margin:0;padding:12px;background:var(--paper);color:var(--ink);font-weight:650}
+.help-bubble::before{content:"";position:absolute;top:10px;right:100%;border:8px solid transparent;border-right-color:var(--paper)}
+.help-questions{display:flex;flex-wrap:wrap;gap:8px}
+.help-question[aria-pressed=true]{background:var(--hot)}
+.help-image-settings{margin-top:16px;font-size:.85rem}
+.help-image-settings summary{cursor:pointer}
+.help-image-settings input{display:block;max-width:100%;margin-top:6px}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -81,9 +109,9 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--edge);white-spac
 <section id="cliente" data-view aria-labelledby="cliente-title">
 <h2 id="cliente-title" class="view-title">Ocupación en vivo</h2>
 <section class="metrics">
- <article class="metric"><div class="metric-label">Ocupación estimada</div><div class="metric-value" id="metric-occupancy">—</div><div class="metric-sub">Personas dentro según el contador</div></article>
- <article class="metric"><div class="metric-label">Entradas de la sesión</div><div class="metric-value" id="metric-in" style="color:var(--green)">—</div><div class="metric-sub">Cruces detectados hacia dentro</div></article>
- <article class="metric"><div class="metric-label">Salidas de la sesión</div><div class="metric-value" id="metric-out" style="color:var(--red)">—</div><div class="metric-sub">Cruces detectados hacia fuera</div></article>
+ <article class="metric"><div class="metric-label">Ocupación estimada</div><div class="metric-value" id="metric-occupancy">—</div><div class="metric-sub"><span id="occupancy-caption">Esperando una lectura</span></div></article>
+ <article class="metric"><div class="metric-label"><span aria-hidden="true" class="metric-arrow">↑</span>Entradas de la sesión</div><div class="metric-value" id="metric-in" style="color:var(--green)">—</div><div class="metric-sub">Cruces detectados hacia dentro</div></article>
+ <article class="metric"><div class="metric-label"><span aria-hidden="true" class="metric-arrow out">↓</span>Salidas de la sesión</div><div class="metric-value" id="metric-out" style="color:var(--red)">—</div><div class="metric-sub">Cruces detectados hacia fuera</div></article>
 
 </section>
 <section class="panel recent" aria-labelledby="recent-title">
@@ -135,6 +163,29 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--edge);white-spac
  </div>
 </section>
 </main>
+<button class="help-launch" id="help-open" type="button" aria-haspopup="dialog"><img id="help-launch-avatar" class="help-launch-avatar" alt="" hidden>Ayuda</button>
+<dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+ <div class="help-head">
+  <h2 id="help-title">Ayudante de ProxiSense</h2>
+  <form method="dialog"><button class="help-close" aria-label="Cerrar ayuda" autofocus>×</button></form>
+ </div>
+ <div class="help-speaker">
+  <img id="help-avatar" class="help-avatar" alt="Morgana" hidden>
+  <p class="help-bubble" id="help-answer" role="status">¡Ey! ¿Querés entender el panel? Elegí una pregunta.</p>
+ </div>
+ <div class="help-questions" id="help-questions" aria-label="Preguntas frecuentes">
+  <button class="help-question" type="button" data-topic="purpose" aria-pressed="false">¿Para qué sirve?</button>
+  <button class="help-question" type="button" data-topic="sensor" aria-pressed="false">¿Qué hace el LiDAR?</button>
+  <button class="help-question" type="button" data-topic="crossings" aria-pressed="false">¿Qué son entradas y salidas?</button>
+  <button class="help-question" type="button" data-topic="occupancy" aria-pressed="false">¿Cómo se calcula el aforo?</button>
+ </div>
+ <details class="help-image-settings">
+  <summary>Usar mi imagen de Morgana</summary>
+  <label for="help-image">Elegí la imagen en este navegador</label>
+  <input id="help-image" type="file" accept="image/png,image/jpeg,image/webp">
+  <p id="help-image-status" role="status">PNG, JPEG o WebP de hasta 1 MB.</p>
+ </details>
+</dialog>
 <script>
 "use strict";
 const views = [...document.querySelectorAll("[data-view]")];
@@ -170,6 +221,7 @@ function getDevice() {
 function renderMetrics(d){
  const online = Boolean(d?.online), occupancy = d?.occupancy ?? '—';
  $("metric-occupancy").textContent=occupancy;$("metric-in").textContent=d?.people_in??"—";$("metric-out").textContent=d?.people_out??"—";
+ $("occupancy-caption").textContent = d?.occupancy == null ? "Esperando una lectura" : online ? "Personas dentro, según el conteo" : "Personas dentro · última lectura";
  $("device-status").textContent=online?"SENSOR EN LÍNEA":"SIN SEÑAL";$("device-status").className="status"+(online?"":" bad");$("updated").textContent="Actualizado "+new Date().toLocaleTimeString();
  $("diag-device").textContent=d?.device||"—";$("diag-last-seen").textContent=d?d.seconds_ago+" s":"—";$("diag-distance").textContent=fmtMM(d?.nearest_mm);$("diag-cells").textContent=d?.cells_near??"—";$("diag-rate").textContent=d?.sample_hz==null?"—":Number(d.sample_hz).toFixed(1)+" Hz";$("diag-connection").textContent=online?"EN LÍNEA":"SIN SEÑAL";
  $("radar-state").textContent=online?"LECTURA ACTIVA":"ESPERANDO SENSOR";$("radar-cells").textContent=(d?.cells_near??0)+" celdas cercanas";
@@ -189,12 +241,28 @@ function renderMatrix(device) {
  });
  $("sensor-grid").setAttribute("aria-label", frame ? "Matriz LiDAR con distancias por zona" : "Sin matriz reciente");
 }
+let lastCrossing = null;
+let lastCrossingDevice = null;
 function renderEvents(device){
  const events = state.events.filter(event => event.device === (device?.device ?? requestedDevice));
  const rows=events.filter(e=>e.kind==="count_in"||e.kind==="count_out");
  const box=$("movement-history");clear(box);
  if(!rows.length){box.appendChild(node("p","empty","Todavía no hay cruces registrados."));}
- rows.slice(0,8).forEach(e=>{const isIn=e.kind==="count_in",row=node("div","event"),time=node("time","",fmtClock(e.ts)),dot=node("span","dot "+(isIn?"":"out")),body=node("div","");body.appendChild(node("div","event-title",(isIn?"↑ ENTRADA":"↓ SALIDA")+" · "+e.device));body.appendChild(node("div","event-desc",e.message||"Cruce detectado"+(e.distance_mm!=null?" a "+fmtMM(e.distance_mm):"")));row.append(time,dot,body);box.appendChild(row);});
+ const deviceName = device?.device ?? requestedDevice;
+ const newest = rows[0] ? JSON.stringify(rows[0]) : null;
+ const isNew = newest && lastCrossingDevice === deviceName && lastCrossing !== newest;
+ lastCrossing = newest;
+ lastCrossingDevice = deviceName;
+ rows.slice(0,8).forEach((event, index) => {
+  const entry = event.kind === "count_in";
+  const row = node("div", index === 0 && isNew ? "event fresh" : "event");
+  const time = node("time", "", fmtClock(event.ts));
+  time.dateTime = event.ts;
+  const dot = node("span", entry ? "dot" : "dot out");
+  dot.setAttribute("aria-hidden", "true");
+  row.append(time, dot, node("div", "event-title", entry ? "↑ Entrada" : "↓ Salida"));
+  box.appendChild(row);
+ });
  const body=$("server-events");clear(body);$("server-empty").hidden=Boolean(events.length);
  events.slice(0,10).forEach(e=>{const tr=node("tr");const label=e.kind==="count_in"?"ENTRADA":e.kind==="count_out"?"SALIDA":e.kind==="alert"?"ALERTA":e.kind==="presence"?"PRESENCIA":"INFO";tr.append(node("td","",fmtClock(e.ts)),node("td","",e.device),node("td","",label),node("td","",fmtMM(e.distance_mm)));body.appendChild(tr);});
 }
@@ -242,6 +310,7 @@ async function pollFallback() {
     $("device-status").textContent = "ERROR DE CONEXIÓN";
     $("device-status").className = "status bad";
     $("updated").textContent = "No se pudo consultar AWS";
+    $("occupancy-caption").textContent = state ? "Personas dentro · última lectura" : "Esperando una lectura";
    }
   }
  }
@@ -255,6 +324,60 @@ live.onmessage = event => {
 };
 live.onerror = () => { liveConnected = false; };
 pollFallback();
+
+const helpAnswers = {
+ purpose: "¡Para saber cuántas personas hay dentro! El panel te muestra la ocupación estimada y los cruces registrados.",
+ sensor: "El LiDAR mide distancias en 64 zonas. Cuando una detección cruza la puerta, ProxiSense usa su recorrido para decidir en qué sentido pasó.",
+ crossings: "Si alguien cruza hacia dentro, suma una entrada. Si cruza hacia fuera, suma una salida. Esos totales corresponden a la sesión.",
+ occupancy: "Partimos de la ocupación configurada al iniciar. Cada entrada suma uno y cada salida resta uno, hasta un mínimo de cero."
+};
+const helpDialog = $("help-dialog");
+$("help-open").addEventListener("click", () => helpDialog.showModal());
+helpDialog.addEventListener("close", () => $("help-open").focus());
+const helpQuestions = $("help-questions").querySelectorAll("button");
+helpQuestions.forEach(button => {
+ button.addEventListener("click", () => {
+  helpQuestions.forEach(question => question.setAttribute("aria-pressed", String(question === button)));
+  $("help-answer").textContent = helpAnswers[button.dataset.topic];
+ });
+});
+
+function showHelperImage(source) {
+ for (const id of ["help-avatar", "help-launch-avatar"]) {
+  const avatar = $(id);
+  avatar.src = source;
+  avatar.hidden = false;
+ }
+ $("help-title").textContent = "Morgana";
+}
+
+const avatarKey = "proxisense.helperAvatar";
+try {
+ const savedAvatar = localStorage.getItem(avatarKey);
+ if (savedAvatar) showHelperImage(savedAvatar);
+} catch {
+ $("help-image-status").textContent = "El navegador restringe guardar imágenes entre visitas.";
+}
+$("help-image").addEventListener("change", event => {
+ const file = event.target.files[0];
+ if (!file) return;
+ if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 1048576) {
+  $("help-image-status").textContent = "Elegí una imagen PNG, JPEG o WebP de hasta 1 MB.";
+  return;
+ }
+ const reader = new FileReader();
+ reader.onerror = () => { $("help-image-status").textContent = "No se pudo leer la imagen."; };
+ reader.onload = () => {
+  showHelperImage(reader.result);
+  try {
+   localStorage.setItem(avatarKey, reader.result);
+   $("help-image-status").textContent = "Imagen guardada en este navegador.";
+  } catch {
+   $("help-image-status").textContent = "Imagen disponible durante esta visita.";
+  }
+ };
+ reader.readAsDataURL(file);
+});
 </script>
 </body>
 </html>
