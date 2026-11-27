@@ -28,8 +28,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 </header>
 <section class="metrics">
  <article class="metric"><div class="metric-label">Ocupación estimada</div><div class="metric-value" id="metric-occupancy">0</div><div class="metric-sub">Personas dentro según el contador</div></article>
- <article class="metric"><div class="metric-label">Entradas acumuladas</div><div class="metric-value" id="metric-in" style="color:var(--green)">0</div><div class="metric-sub">Cruces detectados hacia dentro</div></article>
- <article class="metric"><div class="metric-label">Salidas acumuladas</div><div class="metric-value" id="metric-out" style="color:var(--red)">0</div><div class="metric-sub">Cruces detectados hacia fuera</div></article>
+ <article class="metric"><div class="metric-label">Entradas de la sesión</div><div class="metric-value" id="metric-in" style="color:var(--green)">0</div><div class="metric-sub">Cruces detectados hacia dentro</div></article>
+ <article class="metric"><div class="metric-label">Salidas de la sesión</div><div class="metric-value" id="metric-out" style="color:var(--red)">0</div><div class="metric-sub">Cruces detectados hacia fuera</div></article>
  <article class="metric"><div class="metric-label">Frecuencia de lectura</div><div class="metric-value" id="metric-rate">—</div><div class="metric-sub">Matrices completas por segundo</div></article>
 </section>
 <section class="main-grid">
@@ -55,7 +55,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
   <div id="movement-history" class="timeline"><p class="empty">Esperando entradas y salidas…</p></div>
  </article>
  <article class="panel">
-  <div class="panel-head"><h2 class="section-title">Flujo de las últimas 24 horas</h2><span class="eyebrow">POR HORA</span></div>
+  <div class="panel-head"><h2 class="section-title">Flujo de todos los dispositivos · últimas 24 horas</h2><span class="eyebrow">POR HORA</span></div>
   <div id="activity-chart"><p class="empty">Sin actividad registrada.</p></div>
   <div class="chart-legend"><span><i style="background:var(--green)"></i>Entradas</span><span><i style="background:var(--red)"></i>Salidas</span></div>
  </article>
@@ -81,13 +81,22 @@ header{display:flex;justify-content:space-between;align-items:center;gap:18px;ma
 <script>
 "use strict";
 const REFRESH_MS = 500;
+const requestedDevice = new URLSearchParams(window.location.search).get("device");
 let state = null;
 const $=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const clear=n=>{while(n.firstChild)n.removeChild(n.firstChild);};
 const fmtMM=v=>v==null?"—":Math.round(v)+" mm";
 const fmtClock=v=>new Date(v).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-function getDevice(){if(!state||!state.devices.length)return null;return state.devices.find(d=>d.online)||state.devices[0];}
+function getDevice() {
+ const devices = state?.devices ?? [];
+ if (requestedDevice) return devices.find(device => device.device === requestedDevice) ?? null;
+ return devices.reduce((current, device) => {
+  if (!current || (device.online && !current.online)) return device;
+  if (device.online === current.online && device.seconds_ago < current.seconds_ago) return device;
+  return current;
+ }, null);
+}
 function renderMetrics(d){
  const online = Boolean(d?.online), occupancy = d?.occupancy ?? '—';
  $("metric-occupancy").textContent=occupancy;$("metric-in").textContent=d?.people_in??0;$("metric-out").textContent=d?.people_out??0;$("metric-rate").textContent=d?.sample_hz==null?"—":Number(d.sample_hz).toFixed(1)+" Hz";
@@ -111,13 +120,14 @@ function renderMatrix(device) {
  });
  $("sensor-grid").setAttribute("aria-label", frame ? "Matriz LiDAR con distancias por zona" : "Sin matriz reciente");
 }
-function renderEvents(){
- const rows=(state?.events||[]).filter(e=>e.kind==="count_in"||e.kind==="count_out");
+function renderEvents(device){
+ const events = state.events.filter(event => event.device === (device?.device ?? requestedDevice));
+ const rows=events.filter(e=>e.kind==="count_in"||e.kind==="count_out");
  const box=$("movement-history");clear(box);
  if(!rows.length){box.appendChild(node("p","empty","Todavía no hay cruces registrados en AWS."));}
  rows.slice(0,30).forEach(e=>{const isIn=e.kind==="count_in",row=node("div","event"),time=node("time","",fmtClock(e.ts)),dot=node("span","dot "+(isIn?"":"out")),body=node("div","");body.appendChild(node("div","event-title",(isIn?"↑ ENTRADA":"↓ SALIDA")+" · "+e.device));body.appendChild(node("div","event-desc",e.message||"Cruce detectado"+(e.distance_mm!=null?" a "+fmtMM(e.distance_mm):"")));row.append(time,dot,body);box.appendChild(row);});
- const body=$("server-events");clear(body);$("server-empty").hidden=Boolean(state?.events?.length);
- (state?.events||[]).slice(0,10).forEach(e=>{const tr=node("tr");const label=e.kind==="count_in"?"ENTRADA":e.kind==="count_out"?"SALIDA":e.kind==="alert"?"ALERTA":e.kind==="presence"?"PRESENCIA":"INFO";tr.append(node("td","",fmtClock(e.ts)),node("td","",e.device),node("td","",label),node("td","",fmtMM(e.distance_mm)));body.appendChild(tr);});
+ const body=$("server-events");clear(body);$("server-empty").hidden=Boolean(events.length);
+ events.slice(0,10).forEach(e=>{const tr=node("tr");const label=e.kind==="count_in"?"ENTRADA":e.kind==="count_out"?"SALIDA":e.kind==="alert"?"ALERTA":e.kind==="presence"?"PRESENCIA":"INFO";tr.append(node("td","",fmtClock(e.ts)),node("td","",e.device),node("td","",label),node("td","",fmtMM(e.distance_mm)));body.appendChild(tr);});
 }
 function renderActivity(){
  const box=$("activity-chart");clear(box);const hours=state?.hourly||[],max=Math.max(1,...hours.map(h=>(h.entries||0)+(h.exits||0)));
@@ -129,7 +139,7 @@ function renderActivity(){
  box.appendChild(svg);
 }
 async function refresh(){
- try{const response=await fetch("/api/state",{cache:"no-store",signal:AbortSignal.timeout(3000)});if(!response.ok)throw Error("HTTP "+response.status);state=await response.json();const d=getDevice();renderMetrics(d);renderMatrix(d);renderEvents();renderActivity();}
+ try{const response=await fetch("/api/state",{cache:"no-store",signal:AbortSignal.timeout(3000)});if(!response.ok)throw Error("HTTP "+response.status);state=await response.json();const d=getDevice();renderMetrics(d);renderMatrix(d);renderEvents(d);renderActivity();}
  catch(error){renderMatrix(null);$("radar-state").textContent="SIN LECTURAS";$("device-status").textContent="ERROR DE CONEXIÓN";$("device-status").className="status bad";$("updated").textContent="No se pudo consultar AWS";}
 }
 async function poll() {
