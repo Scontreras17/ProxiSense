@@ -11,6 +11,8 @@ Si falta alguna clave obligatoria, el servidor rechaza las peticiones en vez de 
 """
 from __future__ import annotations
 
+import asyncio
+from collections.abc import AsyncIterator
 import os
 import secrets
 import sqlite3
@@ -21,7 +23,8 @@ from pathlib import Path
 from typing import Iterator
 
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, Field
 
@@ -29,6 +32,7 @@ STATIC = Path(__file__).resolve().parent / "static"
 ONLINE_SECONDS = 30.0        # sin latidos durante este tiempo = "sin señal"
 RECENT_EVENTS = 30
 HOURS = 24
+_state_revision = 0
 
 app = FastAPI(title="ProxiSense", docs_url=None, redoc_url=None, openapi_url=None)
 basic = HTTPBasic(auto_error=False)
@@ -123,6 +127,11 @@ class Event(BaseModel):
 
 
 # ---------------------------------------------------------------- API para los dispositivos
+def _notify_state_changed() -> None:
+    global _state_revision
+    _state_revision = time.monotonic_ns()
+
+
 @app.post("/api/heartbeat", dependencies=[Depends(require_device_key)])
 def heartbeat(body: Heartbeat) -> dict[str, bool]:
     import json
@@ -143,6 +152,7 @@ def heartbeat(body: Heartbeat) -> dict[str, bool]:
              "cells_near": body.cells_near, "frame": frame, "sample_hz": body.sample_hz,
              "people_in": body.people_in, "people_out": body.people_out, "occupancy": body.occupancy},
         )
+    _notify_state_changed()
     return {"ok": True}
 
 
@@ -158,6 +168,7 @@ def add_event(body: Event) -> dict[str, bool]:
             (body.device, time.time()),
         )
         purge_old(conn)
+    _notify_state_changed()
     return {"ok": True}
 
 
@@ -198,6 +209,27 @@ def state() -> JSONResponse:
         bucket["hour_start"] = _iso(now - (HOURS - index) * 3600)
     return JSONResponse({"now": _iso(now), "online_seconds": ONLINE_SECONDS, "devices": devices, "events": events, "hourly": buckets},
                         headers={"Cache-Control": "no-store"})
+
+
+async def _stream_state() -> AsyncIterator[bytes]:
+    revision = None
+    next_refresh = 0.0
+    while True:
+        if revision != _state_revision or time.monotonic() >= next_refresh:
+            revision = _state_revision
+            snapshot = await run_in_threadpool(state)
+            yield b"data: " + snapshot.body + b"\n\n"
+            # Refresh even if no writes arrive so disconnected devices expire.
+            next_refresh = time.monotonic() + 2.0
+        await asyncio.sleep(0.05)
+
+
+@app.get("/api/live", dependencies=[Depends(require_dashboard_login)])
+def live() -> StreamingResponse:
+    return StreamingResponse(
+        _stream_state(), media_type="text/event-stream",
+        headers={"Cache-Control": "no-store, no-transform"},
+    )
 
 
 @app.get("/", dependencies=[Depends(require_dashboard_login)])

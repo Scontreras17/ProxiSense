@@ -88,20 +88,24 @@ class Reporter:
             logging.warning(message)
 
     def _run(self) -> None:
+        retry_at = 0.0
         while True:
-            self._wake.wait(timeout=1.0)
+            self._wake.wait(timeout=0.2)
             self._wake.clear()
-            while True:
-                with self._lock:
-                    event = self._events.popleft() if self._events else None
-                if event is None:
-                    break
-                if not self._post("/api/events", event):
-                    with self._lock:
-                        self._events.appendleft(event)   # reintentar despues
-                    time.sleep(2.0)
-                    break
             with self._lock:
                 beat, self._heartbeat = self._heartbeat, None
             if beat is not None:
                 self._post("/api/heartbeat", beat)
+
+            if time.monotonic() < retry_at:
+                continue
+            with self._lock:
+                event = self._events.popleft() if self._events else None
+            if event is None:
+                continue
+            if not self._post("/api/events", event):
+                with self._lock:
+                    self._events.appendleft(event)
+                retry_at = time.monotonic() + 2.0
+            else:
+                self._wake.set()

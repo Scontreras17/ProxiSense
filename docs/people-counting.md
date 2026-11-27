@@ -26,7 +26,7 @@ Calibra con el paso despejado y el sensor inmóvil. Repite si cambias la orienta
 
 ## Frecuencia y latencia
 
-El panel informa la frecuencia de matrices completas medida en el PC. El modo de conteo ofrece el último estado cada 500 ms y lo envía también al confirmar un cruce. El navegador vuelve a consultar 500 ms después de completar la consulta anterior. La demora real incluye la confirmación en el LiDAR, la red, el procesamiento y la siguiente consulta. Los 500 ms son un intervalo configurado. Mide por separado el tiempo desde el paso físico hasta la confirmación y desde la confirmación en la terminal hasta el cambio de contador en la web.
+El panel informa la frecuencia de matrices completas medida en el PC. El modo de conteo ofrece el último estado cada 200 ms y lo envía también al confirmar un cruce. El servidor publica el estado por una conexión SSE. Si se interrumpe, el panel consulta el estado cada 500 ms mientras se restablece la conexión. La demora real incluye la confirmación en el LiDAR, la red, el procesamiento y la publicación al navegador. Los intervalos configurados sirven como referencia para la medición. Mide por separado el tiempo desde el paso físico hasta la confirmación y desde la confirmación en la terminal hasta el cambio de contador en la web.
 
 El seguimiento usa un solo grupo de celdas. Prueba con una persona a la vez. Un paso demasiado rápido puede omitir la zona central y quedar sin contar. La ocupación parte del valor inicial de la sesión y se limita a cero al registrar salidas.
 

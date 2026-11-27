@@ -138,15 +138,54 @@ function renderActivity(){
  [0,6,12,18,23].forEach(i=>{const t=document.createElementNS(ns,"text");t.setAttribute("x",i*25+8);t.setAttribute("y",179);t.setAttribute("fill","#91a1b7");t.setAttribute("font-size","10");t.textContent=hours[i]?.hour_start?new Date(hours[i].hour_start).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";svg.appendChild(t);});
  box.appendChild(svg);
 }
-async function refresh(){
- try{const response=await fetch("/api/state",{cache:"no-store",signal:AbortSignal.timeout(3000)});if(!response.ok)throw Error("HTTP "+response.status);state=await response.json();const d=getDevice();renderMetrics(d);renderMatrix(d);renderEvents(d);renderActivity();}
- catch(error){renderMatrix(null);$("radar-state").textContent="SIN LECTURAS";$("device-status").textContent="ERROR DE CONEXIÓN";$("device-status").className="status bad";$("updated").textContent="No se pudo consultar AWS";}
+let liveConnected = false;
+let previousEvents = "";
+let previousActivity = "";
+
+function showState(snapshot) {
+ state = snapshot;
+ const device = getDevice();
+ renderMetrics(device);
+ renderMatrix(device);
+ const eventsKey = JSON.stringify([device?.device, state.events]);
+ if (eventsKey !== previousEvents) {
+  previousEvents = eventsKey;
+  renderEvents(device);
+ }
+ const activityKey = JSON.stringify(state.hourly.map(bucket => [bucket.entries, bucket.exits, bucket.hour_start.slice(0, 13)]));
+ if (activityKey !== previousActivity) {
+  previousActivity = activityKey;
+  renderActivity();
+ }
 }
-async function poll() {
- await refresh();
- setTimeout(poll, REFRESH_MS);
+
+async function pollFallback() {
+ if (!liveConnected) {
+  try {
+   const response = await fetch("/api/state", {cache: "no-store", signal: AbortSignal.timeout(3000)});
+   if (!response.ok) throw Error("HTTP " + response.status);
+   const snapshot = await response.json();
+   if (!liveConnected) showState(snapshot);
+  } catch (error) {
+   if (!liveConnected) {
+    renderMatrix(null);
+    $("radar-state").textContent = "SIN LECTURAS";
+    $("device-status").textContent = "ERROR DE CONEXIÓN";
+    $("device-status").className = "status bad";
+    $("updated").textContent = "No se pudo consultar AWS";
+   }
+  }
+ }
+ setTimeout(pollFallback, REFRESH_MS);
 }
-poll();
+
+const live = new EventSource("/api/live");
+live.onmessage = event => {
+ liveConnected = true;
+ showState(JSON.parse(event.data));
+};
+live.onerror = () => { liveConnected = false; };
+pollFallback();
 </script>
 </body>
 </html>

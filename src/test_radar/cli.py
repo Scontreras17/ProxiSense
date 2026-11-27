@@ -173,10 +173,10 @@ def main(argv: list[str] | None = None) -> None:
             counter = DoorwayCounter(threshold_mm=args.threshold, entry_side=args.entry_side,
                                      initial_occupancy=args.initial_occupancy, baseline=baseline,
                                      min_cells=args.min_cells, stable_frames=args.stable_frames)
-            reporter = Reporter.from_env(args.server, args.device, heartbeat_seconds=0.5)
+            reporter = Reporter.from_env(args.server, args.device, heartbeat_seconds=0.2)
             period = max(0.0, args.target_ms / 1000.0)
             logging.info("Conteo experimental iniciado: objetivo %.1f ms (%.1f Hz), lado de entrada %s.",
-                         args.target_ms, 1000.0 / period if period else 0.0, args.entry_side)
+                         args.target_ms, 1.0 / period if period else 0.0, args.entry_side)
             if reporter is not None:
                 logging.info("Enviando conteos a %s como '%s'.", reporter.url, reporter.device)
             last_print = time.monotonic()
