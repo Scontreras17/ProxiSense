@@ -110,6 +110,19 @@ header::before{background:radial-gradient(circle,#15101545 1.4px,transparent 1.9
 .wordmark-initial{display:inline-block;color:var(--hot);font-size:1.38em;line-height:.8;transform:rotate(-7deg);margin-right:.035em}
 @keyframes star-drift{from{transform:translate(-50%,-50%) translate(-12px,18px) rotate(var(--turn))}to{transform:translate(-50%,-50%) translate(23px,-27px) rotate(calc(var(--turn) + 18deg))}}
 @media(prefers-reduced-motion:reduce){.starfield svg{animation:none;transform:translate(-50%,-50%) rotate(var(--turn))}}
+
+.navigation{align-items:center;gap:12px}
+.navigation a{background:#1d151a;color:var(--paper);text-transform:uppercase;letter-spacing:.055em;transform:rotate(-2deg);transition:transform 150ms ease,background-color 150ms ease}
+.navigation a:nth-child(2){transform:rotate(2deg)}
+.navigation a:nth-child(3){transform:rotate(-1deg)}
+.navigation a:hover,.navigation a:focus-visible{transform:translateY(-3px) rotate(-2deg);background:#652434}
+.navigation a[aria-current=page]{transform:translateY(-2px) rotate(-3deg);background:var(--paper);color:var(--ink);box-shadow:inset 0 -4px var(--hot)}
+.navigation a[aria-current=page]:focus-visible{box-shadow:inset 0 0 0 3px var(--hot)}
+#menu-sound{margin-inline-start:auto;cursor:pointer;padding:6px 9px;background:var(--ink);color:var(--paper);border:1px solid var(--muted);font:700 .8rem var(--body)}
+#menu-sound[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+[data-view]:not([hidden])>.view-title{animation:menu-arrival 210ms ease-out both}
+@keyframes menu-arrival{from{opacity:0;transform:translateX(-20px) skewX(-14deg)}to{opacity:1;transform:rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.navigation a{transition:none}[data-view]:not([hidden])>.view-title{animation:none}}
 </style>
 </head>
 <body>
@@ -188,6 +201,7 @@ header::before{background:radial-gradient(circle,#15101545 1.4px,transparent 1.9
  <a href="#cliente" aria-current="page">Vista cliente</a>
  <a href="#tecnica">Vista técnica</a>
  <a href="#como-funciona">Cómo funciona</a>
+ <button type="button" id="menu-sound" aria-pressed="false">Sonido del menú</button>
 </nav>
 <section id="cliente" data-view aria-labelledby="cliente-title">
 <h2 id="cliente-title" class="view-title">Ocupación en vivo</h2>
@@ -283,6 +297,48 @@ function showView() {
 }
 window.addEventListener("hashchange", showView);
 showView();
+
+const menuSound = document.getElementById("menu-sound");
+const AudioEngine = window.AudioContext ?? window.webkitAudioContext;
+let audioContext;
+menuSound.hidden = !AudioEngine;
+menuSound.addEventListener("click", async () => {
+ if (menuSound.getAttribute("aria-pressed") === "true") {
+  menuSound.setAttribute("aria-pressed", "false");
+  return;
+ }
+ try {
+  audioContext ??= new AudioEngine();
+  await audioContext.resume();
+  menuSound.setAttribute("aria-pressed", "true");
+  playMenuSound(440, 610);
+ } catch {
+  menuSound.setAttribute("aria-pressed", "false");
+ }
+});
+
+function playMenuSound(startPitch, endPitch) {
+ if (menuSound.getAttribute("aria-pressed") !== "true" || audioContext?.state !== "running") return;
+ const now = audioContext.currentTime;
+ const tone = audioContext.createOscillator();
+ const envelope = audioContext.createGain();
+ tone.type = "triangle";
+ tone.frequency.setValueAtTime(startPitch, now);
+ tone.frequency.exponentialRampToValueAtTime(endPitch, now + 0.07);
+ envelope.gain.setValueAtTime(0.001, now);
+ envelope.gain.linearRampToValueAtTime(0.065, now + 0.008);
+ envelope.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+ tone.connect(envelope).connect(audioContext.destination);
+ tone.start(now);
+ tone.stop(now + 0.1);
+}
+
+navigation.forEach(link => {
+ link.addEventListener("pointerenter", event => {
+  if (event.pointerType === "mouse") playMenuSound(310, 250);
+ });
+ link.addEventListener("click", () => playMenuSound(460, 720));
+});
 
 const REFRESH_MS = 500;
 const requestedDevice = new URLSearchParams(window.location.search).get("device");
