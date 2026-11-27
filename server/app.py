@@ -237,6 +237,11 @@ def dashboard() -> FileResponse:
     return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/assets/sensor-online.png", dependencies=[Depends(require_dashboard_login)], include_in_schema=False)
+def sensor_online_art() -> FileResponse:
+    return FileResponse(STATIC / "sensor-online.png", media_type="image/png")
+
+
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok"}

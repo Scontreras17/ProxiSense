@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ProxySense | Monitor de aforo</title>
 <meta name="color-scheme" content="dark">
+<link rel="preload" as="image" href="/assets/sensor-online.png">
 <style>
 :root{color-scheme:dark;--bg:#141214;--paper:#fff;--ink:#0b0b0b;--hot:#e60012;--red:#ff5260;--green:#9ee6b2;--muted:#d2d2d2;--edge:#494949;--title:Impact,"Arial Black",sans-serif;--body:system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -154,9 +155,27 @@ header .status.bad{color:#fff}
 #section-toggle:hover,#section-menu[open]>#section-toggle{transform:rotate(-3deg)}
 .menu-art{display:block;width:clamp(125px,19vw,180px);height:auto;clip-path:polygon(2% 0,39.3% 5%,38.4% 52%,100% 15.7%,87.6% 100%,35% 94%,35.5% 88%,0 93%)}
 @media(prefers-reduced-motion:reduce){#section-toggle{transition:none}}
+
+.sensor-intro{position:fixed;z-index:5;inset:0;display:grid;place-items:center;pointer-events:none;visibility:hidden}
+.sensor-intro.is-playing{visibility:visible}
+.sensor-intro-art{position:relative;display:grid;place-items:center;width:100%;height:clamp(145px,38vw,390px);background:url("/assets/sensor-online.png") center / 100% 100% no-repeat;opacity:0}
+.sensor-intro.is-playing .sensor-intro-art{animation:sensor-intro-sweep 1650ms ease-out both}
+.sensor-intro-label{max-width:95%;padding:.06em .26em;color:white;background:#080808;font:italic clamp(1.65rem,6.8vw,6rem)/1.04 var(--title);text-align:center;text-transform:uppercase;transform:rotate(-6deg);box-shadow:.045em .045em #e60012}
+@keyframes sensor-intro-sweep{
+ from{opacity:0;transform:translateX(-38%)}
+ 17%,72%{opacity:1;transform:translateX(0)}
+ to{opacity:0;transform:translateX(14%)}
+}
+@media(prefers-reduced-motion:reduce){
+ .sensor-intro.is-playing .sensor-intro-art{animation:sensor-intro-fade 1650ms linear both}
+}
+@keyframes sensor-intro-fade{0%,92%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
+<div class="sensor-intro" id="sensor-intro" aria-hidden="true">
+ <div class="sensor-intro-art"><span class="sensor-intro-label">Sensor en línea</span></div>
+</div>
 <div class="starfield" aria-hidden="true">
  <svg class="star-template" xmlns="http://www.w3.org/2000/svg"><defs><g id="layered-star">
   <polygon points="0,-48 13,-17 46,-15 21,7 28,39 0,22 -28,39 -21,7 -46,-15 -13,-17" fill="#0b0b0b"/>
@@ -466,9 +485,27 @@ let liveConnected = false;
 let previousEvents = "";
 let previousActivity = "";
 
+const sensorIntro = document.getElementById("sensor-intro");
+let activeSensor = null;
+let introTimer;
+
+function updateSensorIntro(device) {
+ const onlineDevice = device?.online ? device.device : null;
+ if (onlineDevice && onlineDevice !== activeSensor) {
+  clearTimeout(introTimer);
+  sensorIntro.classList.add("is-playing");
+  introTimer = setTimeout(() => sensorIntro.classList.remove("is-playing"), 1700);
+ } else if (!onlineDevice && activeSensor) {
+  clearTimeout(introTimer);
+  sensorIntro.classList.remove("is-playing");
+ }
+ activeSensor = onlineDevice;
+}
+
 function showState(snapshot) {
  state = snapshot;
  const device = getDevice();
+ updateSensorIntro(device);
  renderMetrics(device);
  renderMatrix(device);
  const eventsKey = JSON.stringify([device?.device, state.events]);
