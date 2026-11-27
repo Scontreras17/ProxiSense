@@ -242,6 +242,16 @@ def sensor_online_art() -> FileResponse:
     return FileResponse(STATIC / "sensor-online.png", media_type="image/png")
 
 
+@app.get("/assets/music-icon.png", dependencies=[Depends(require_dashboard_login)], include_in_schema=False)
+def music_icon() -> FileResponse:
+    return FileResponse(STATIC / "music-icon.png", media_type="image/png")
+
+
+@app.get("/assets/midnight-platform.mp3", dependencies=[Depends(require_dashboard_login)], include_in_schema=False)
+def background_music() -> FileResponse:
+    return FileResponse(STATIC / "midnight-platform.mp3", media_type="audio/mpeg")
+
+
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok"}

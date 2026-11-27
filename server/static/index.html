@@ -186,6 +186,16 @@ body[data-view="como-funciona"] .field-grid{opacity:.16;transform:translate(-20v
 @keyframes field-sweep{from{transform:translateX(-35%);opacity:.2}to{transform:translateX(35%);opacity:.7}}
 .view-swipe{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:linear-gradient(150deg,transparent 31%,#fb3650 31% 33%,#090909 33% 35%,#ba0012 35% 62%,#fff 62% 63%,transparent 63%)}
 @media(prefers-reduced-motion:reduce){.field-beams,.field-grid,.starfield svg{transition:none}.field-grid::after{animation:none}.view-swipe{display:none}}
+
+.music-player{position:fixed;z-index:3;left:16px;bottom:16px}
+.music-player summary{list-style:none;cursor:pointer;width:58px;height:58px;display:grid;place-items:center;border:1px solid #fff;background:#161616;box-shadow:3px 3px #e60012}
+.music-player summary::-webkit-details-marker{display:none}
+.music-player summary img{width:48px;height:48px;object-fit:contain}
+.music-controls{position:absolute;bottom:70px;left:0;width:min(300px,calc(100vw - 32px));padding:12px;background:#141414;color:white;border:2px solid white;box-shadow:4px 4px #e60012}
+.music-controls h2{margin:0 0 8px;font:italic 1.25rem var(--title)}
+.music-controls audio{display:block;width:100%}
+.music-controls label{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.85rem}
+.music-controls input{min-width:0;flex:1;accent-color:#e60012}
 </style>
 </head>
 <body>
@@ -331,6 +341,14 @@ body[data-view="como-funciona"] .field-grid{opacity:.16;transform:translate(-20v
  </div>
 </section>
 </main>
+<details class="music-player">
+ <summary aria-label="Reproductor de música"><img src="/assets/music-icon.png" alt="" width="48" height="48"></summary>
+ <section class="music-controls" aria-labelledby="music-title">
+  <h2 id="music-title">Midnight Platform</h2>
+  <audio id="background-music" controls loop preload="metadata" controlslist="nodownload noplaybackrate" src="/assets/midnight-platform.mp3" aria-label="Midnight Platform"></audio>
+  <label for="music-volume">Volumen <input type="range" id="music-volume" min="0" max="1" step="0.05" value="0.35"></label>
+ </section>
+</details>
 <button class="help-launch" id="help-open" type="button" aria-haspopup="dialog"><img id="help-launch-avatar" class="help-launch-avatar" alt="" hidden>Ayuda</button>
 <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
  <div class="help-head">
@@ -644,6 +662,21 @@ $("help-image").addEventListener("change", event => {
   }
  };
  reader.readAsDataURL(file);
+});
+
+const backgroundMusic = document.getElementById("background-music");
+const musicVolume = document.getElementById("music-volume");
+try {
+ const savedVolume = localStorage.getItem("proxysense.musicVolume");
+ if (savedVolume !== null) musicVolume.value = savedVolume;
+} catch {}
+backgroundMusic.volume = Number(musicVolume.value);
+musicVolume.addEventListener("input", () => {
+ backgroundMusic.volume = Number(musicVolume.value);
+ try { localStorage.setItem("proxysense.musicVolume", musicVolume.value); } catch {}
+});
+backgroundMusic.addEventListener("volumechange", () => {
+ musicVolume.value = backgroundMusic.volume;
 });
 </script>
 </body>
