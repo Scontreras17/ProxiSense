@@ -211,6 +211,33 @@ def state() -> JSONResponse:
                         headers={"Cache-Control": "no-store"})
 
 
+
+@app.get("/api/history", dependencies=[Depends(require_dashboard_login)])
+def history(start: str | None = None, end: str | None = None, device: str | None = None, kind: str | None = None) -> JSONResponse:
+    conditions, params = [], []
+    for value, operator in ((start, ">="), (end, "<")):
+        if value:
+            try:
+                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    raise ValueError("timezone required")
+                params.append(parsed.timestamp())
+            except (ValueError, OverflowError):
+                raise HTTPException(400, "Fecha inválida")
+            conditions.append("ts " + operator + " ?")
+    if device:
+        conditions.append("device = ?")
+        params.append(device)
+    if kind:
+        if kind not in {"count_in", "count_out", "alert", "presence", "info"}:
+            raise HTTPException(400, "Tipo inválido")
+        conditions.append("kind = ?")
+        params.append(kind)
+    sql = "SELECT * FROM events" + (" WHERE " + " AND ".join(conditions) if conditions else "") + " ORDER BY ts DESC, id DESC LIMIT 501"
+    with connect() as conn:
+        rows = conn.execute(sql, params).fetchall()
+    return JSONResponse({"events": [{"id": r["id"], "ts": _iso(r["ts"]), "device": r["device"], "kind": r["kind"], "distance_mm": r["distance_mm"]} for r in rows[:500]], "truncated": len(rows) > 500}, headers={"Cache-Control": "no-store"})
+
 async def _stream_state() -> AsyncIterator[bytes]:
     revision = None
     next_refresh = 0.0
