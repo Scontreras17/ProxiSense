@@ -323,6 +323,19 @@ header::before{display:none}
 
 
 header .status{color:#fff}.status.bad{border-color:var(--red)}
+
+/* Preferencias y detalles del panel */
+.capacity-card,.daily-summary{margin-top:18px}
+.capacity-meter{height:14px;background:#333;border:1px solid white;margin:12px 0;overflow:hidden}
+.capacity-meter span{display:block;height:100%;width:0;background:#e60012;transition:width .3s}
+.capacity-card input,.history-filters input,.history-filters select{background:#111;color:white;border:1px solid white;padding:8px;max-width:100%}
+.history-filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.history-filters label{display:grid;gap:4px}
+.notice{position:fixed;z-index:8;top:20%;left:50%;transform:translateX(-50%) rotate(-2deg);width:min(570px,90vw);background:#b00012;color:white;border:4px solid white;padding:18px 24px;box-shadow:8px 8px #000;font-weight:800}
+.notice button{float:right;background:#000;color:white;border:1px solid white;cursor:pointer}
+.crossing-pulse{animation:crossing-card .65s ease-out}
+@keyframes crossing-card{0%{filter:brightness(1.8);scale:1.04}100%{filter:brightness(1);scale:1}}
+body.motion-reduced *,body.motion-reduced *::before,body.motion-reduced *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 </style>
 </head>
 <body>
@@ -411,6 +424,8 @@ header .status{color:#fff}.status.bad{border-color:var(--red)}
  <article class="metric"><div class="metric-label"><span aria-hidden="true" class="metric-arrow out">↓</span>Salidas de la sesión</div><div class="metric-value" id="metric-out" style="color:var(--red)">—</div><div class="metric-sub">Cruces detectados hacia fuera</div></article>
 
 </section>
+<section class="panel capacity-card"><h2 class="section-title">Capacidad</h2><p id="capacity-text">Configura la capacidad en Ajustes.</p><div class="capacity-meter" role="progressbar" aria-label="Aforo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div></section>
+<section class="panel daily-summary"><h2 class="section-title">Resumen de hoy</h2><p id="daily-summary">Cargando cruces…</p><p>El máximo de ocupación aún no está disponible: no se guarda una serie histórica de aforo.</p></section>
 <section class="panel recent" aria-labelledby="recent-title">
  <h2 id="recent-title">Actividad reciente</h2>
  <div id="movement-history" class="timeline"><p class="empty">Esperando entradas y salidas.</p></div>
@@ -447,12 +462,12 @@ header .status{color:#fff}.status.bad{border-color:var(--red)}
 </section>
 <section id="eventos" data-view aria-labelledby="eventos-title" hidden><h2 id="eventos-title" class="view-title">Eventos</h2><section class="panel" style="margin-bottom:15px">
  <div class="panel-head"><h2 class="section-title">Eventos recientes del sistema</h2><span class="eyebrow">HISTORIAL PERSISTIDO EN AWS</span></div>
- <div class="table-wrap"><table><thead><tr><th>Hora</th><th>Dispositivo</th><th>Evento</th><th>Distancia</th></tr></thead><tbody id="server-events"></tbody></table></div>
+ <form id="history-filter" class="history-filters"><label>Fecha<input type="date" id="history-date"></label><label>Dispositivo<input id="history-device" placeholder="Todos" maxlength="64"></label><label>Tipo<select id="history-kind"><option value="">Todos</option><option value="count_in">Entrada</option><option value="count_out">Salida</option><option value="alert">Alerta</option><option value="presence">Presencia</option><option value="info">Información</option></select></label><button type="submit">Buscar</button></form><p id="history-status" role="status"></p><div class="table-wrap"><table><thead><tr><th>Hora</th><th>Dispositivo</th><th>Evento</th><th>Distancia</th></tr></thead><tbody id="server-events"></tbody></table></div>
  <p class="empty" id="server-empty" hidden>Sin eventos registrados.</p>
 </section></section>
 <section id="configuracion" data-view aria-labelledby="config-title" hidden>
 <h2 id="config-title" class="view-title">Configuración</h2>
-<div class="panel lab-settings"><h3>Música y sonido</h3><section class="music-controls" aria-labelledby="music-title">
+<div class="panel lab-settings"><h3>Preferencias</h3><label>Capacidad máxima <input id="capacity-input" type="number" min="1" max="100000" placeholder="Sin límite"></label><button id="capacity-save" type="button">Guardar capacidad</button><p>Se guarda en este navegador.</p><label><input id="motion-toggle" type="checkbox"> Reducir animaciones</label><h3>Música y sonido</h3><section class="music-controls" aria-labelledby="music-title">
   <h2 id="music-title">Midnight Platform</h2>
   <audio id="background-music" controls loop preload="metadata" controlslist="nodownload noplaybackrate" src="/assets/midnight-platform.mp3" aria-label="Midnight Platform"></audio>
   <label for="music-volume">Volumen <input type="range" id="music-volume" min="0" max="1" step="0.05" value="0.35"></label>
@@ -473,7 +488,7 @@ header .status{color:#fff}.status.bad{border-color:var(--red)}
 <a href="#cliente" aria-current="page">⌂ Inicio</a><a href="#tecnica">▥ Estadísticas</a><a href="#eventos">☷ Eventos</a><a href="#configuracion">⚙ Configuración</a>
 </nav></main>
 
-<button class="help-launch" id="help-open" type="button" aria-haspopup="dialog"><img id="help-launch-avatar" class="help-launch-avatar" alt="" hidden>Ayuda</button>
+<div id="notice" class="notice" role="status" hidden><button id="notice-close" type="button" aria-label="Cerrar aviso">×</button><span id="notice-text"></span></div><button class="help-launch" id="help-open" type="button" aria-haspopup="dialog"><img id="help-launch-avatar" class="help-launch-avatar" alt="" hidden>Ayuda</button>
 <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
  <div class="help-head">
   <h2 id="help-title">Ayudante de ProxySense</h2>
@@ -484,7 +499,7 @@ header .status{color:#fff}.status.bad{border-color:var(--red)}
   <p class="help-bubble" id="help-answer" role="status">¡Ey! ¿Querés entender el panel? Elegí una pregunta.</p>
  </div>
  <div class="help-questions" id="help-questions" aria-label="Preguntas frecuentes">
-  <button class="help-question" type="button" data-topic="purpose" aria-pressed="false">¿Para qué sirve?</button>
+  <button class="help-question" type="button" data-topic="connection" aria-pressed="false">¿Qué pasa con la conexión?</button><button class="help-question" type="button" data-topic="capacity" aria-pressed="false">¿Cómo funciona la capacidad?</button><button class="help-question" type="button" data-topic="purpose" aria-pressed="false">¿Para qué sirve?</button>
   <button class="help-question" type="button" data-topic="sensor" aria-pressed="false">¿Qué hace el LiDAR?</button>
   <button class="help-question" type="button" data-topic="crossings" aria-pressed="false">¿Qué son entradas y salidas?</button>
   <button class="help-question" type="button" data-topic="occupancy" aria-pressed="false">¿Cómo se calcula el aforo?</button>
@@ -513,7 +528,7 @@ function showView() {
  if (displayedView && displayedView !== selected) {
   viewAnimations.forEach(animation => animation.cancel());
   viewAnimations = [];
-  if (!reduceViewMotion.matches) {
+  if (!reduceViewMotion.matches && !document.body.classList.contains("motion-reduced")) {
    const direction = views.indexOf(selected) > views.indexOf(displayedView) ? 1 : -1;
    viewAnimations.push(viewSwipe.animate([
     {transform: `translateX(${-direction * 100}%)`, opacity: 0},
@@ -589,6 +604,74 @@ navigation.forEach(link => {
 });
 
 
+
+const storageGet = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const storageSet = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+const notice = document.getElementById("notice");
+let lastNotice = "";
+function showNotice(message) {
+ if (message === lastNotice) return;
+ lastNotice = message;
+ document.getElementById("notice-text").textContent = message;
+ notice.hidden = false;
+}
+document.getElementById("notice-close").addEventListener("click", () => { notice.hidden = true; });
+const capacityInput = document.getElementById("capacity-input");
+capacityInput.value = storageGet("proxisense.capacity") || "";
+document.getElementById("capacity-save").addEventListener("click", () => {
+ const n = Number(capacityInput.value);
+ if (capacityInput.value && (!Number.isInteger(n) || n < 1 || n > 100000)) { capacityInput.setCustomValidity("Ingresa un número entre 1 y 100000."); capacityInput.reportValidity(); return; }
+ capacityInput.setCustomValidity("");
+ storageSet("proxisense.capacity", capacityInput.value);
+ lastNotice = ""; if (state) updateDashboard(getDevice());
+});
+const motionToggle = document.getElementById("motion-toggle");
+motionToggle.checked = storageGet("proxisense.reduceMotion") === "true";
+function applyMotion() { document.body.classList.toggle("motion-reduced", motionToggle.checked); storageSet("proxisense.reduceMotion", String(motionToggle.checked)); }
+motionToggle.addEventListener("change", applyMotion); applyMotion();
+let wasOnline = null, crossingKey = null;
+function updateDashboard(device) {
+ const n = Number(capacityInput.value), occupancy = device?.occupancy;
+ const meter = document.querySelector(".capacity-meter");
+ const percent = n > 0 && occupancy != null ? Math.min(100, Math.round(occupancy * 100 / n)) : 0;
+ meter.firstElementChild.style.width = percent + "%"; meter.setAttribute("aria-valuenow", percent);
+ document.getElementById("capacity-text").textContent = n > 0 && occupancy != null ? occupancy + " de " + n + " personas · " + percent + "%" : "Configura la capacidad en Ajustes.";
+ if (device && !device.online && wasOnline === true) showNotice("¡Atención! El sensor dejó de enviar datos.");
+ else if (device?.online && n > 0 && occupancy >= n && wasOnline !== null) showNotice("¡Atención! Se alcanzó la capacidad configurada.");
+ else if (device?.online && (n <= 0 || occupancy < n)) lastNotice = "";
+ wasOnline = Boolean(device?.online);
+ const last = device?.seconds_ago;
+ document.getElementById("updated").textContent = last == null ? "Esperando datos del sensor" : "Última lectura hace " + Math.max(0, Math.round(last)) + " s";
+}
+function updateCrossing(device) {
+ const event = state.events.find(e => e.device === device?.device && (e.kind === "count_in" || e.kind === "count_out"));
+ const key = event && JSON.stringify(event);
+ if (key && crossingKey && key !== crossingKey) {
+  const card = document.querySelectorAll(".metric")[event.kind === "count_in" ? 1 : 2];
+  card.classList.remove("crossing-pulse"); void card.offsetWidth; card.classList.add("crossing-pulse");
+ }
+ crossingKey = key;
+}
+async function loadHistory() {
+ const date = document.getElementById("history-date").value, device = document.getElementById("history-device").value.trim(), kind = document.getElementById("history-kind").value;
+ const params = new URLSearchParams();
+ if (date) { const start = new Date(date + "T00:00:00"), end = new Date(start); end.setDate(end.getDate()+1); params.set("start", start.toISOString()); params.set("end", end.toISOString()); }
+ if (device) params.set("device", device); if (kind) params.set("kind", kind);
+ const status = document.getElementById("history-status"); status.textContent = "Cargando historial…";
+ try {
+  const response = await fetch("/api/history?" + params, {cache:"no-store"}); if (!response.ok) throw Error();
+  const data = await response.json(), body = document.getElementById("server-events"); body.replaceChildren();
+  data.events.forEach(e => { const row = document.createElement("tr"); [new Date(e.ts).toLocaleString(),e.device,({count_in:"ENTRADA",count_out:"SALIDA",alert:"ALERTA",presence:"PRESENCIA",info:"INFO"})[e.kind] || e.kind,e.distance_mm == null ? "—" : Math.round(e.distance_mm)+" mm"].forEach(value => { const td = document.createElement("td"); td.textContent = value; row.appendChild(td); }); body.appendChild(row); });
+  document.getElementById("server-empty").hidden = data.events.length > 0;
+  status.textContent = data.truncated ? "Se muestran los primeros 500 eventos; acota los filtros." : data.events.length + " eventos encontrados.";
+ } catch { status.textContent = "No se pudo cargar el historial."; }
+}
+document.getElementById("history-filter").addEventListener("submit", e => { e.preventDefault(); loadHistory(); });
+async function loadDaily() {
+ const start = new Date(); start.setHours(0,0,0,0); const end = new Date(start); end.setDate(end.getDate()+1);
+ try { const p = new URLSearchParams({start:start.toISOString(),end:end.toISOString()}); const response = await fetch("/api/history?"+p); if(!response.ok) throw Error(); const d = await response.json(); const ins = d.events.filter(e=>e.kind==="count_in").length, outs=d.events.filter(e=>e.kind==="count_out").length; document.getElementById("daily-summary").textContent = (d.truncated ? "Al menos " : "") + ins + " entradas y " + outs + " salidas registradas hoy entre todos los dispositivos."; } catch { document.getElementById("daily-summary").textContent="No se pudo cargar el resumen de hoy."; }
+}
+loadHistory(); loadDaily(); setInterval(loadDaily, 60000);
 const REFRESH_MS = 500;
 const requestedDevice = new URLSearchParams(window.location.search).get("device");
 let state = null;
@@ -651,8 +734,7 @@ function renderEvents(device){
   row.append(time, dot, node("div", "event-title", entry ? "↑ Entrada" : "↓ Salida"));
   box.appendChild(row);
  });
- const body=$("server-events");clear(body);$("server-empty").hidden=Boolean(events.length);
- events.slice(0,10).forEach(e=>{const tr=node("tr");const label=e.kind==="count_in"?"ENTRADA":e.kind==="count_out"?"SALIDA":e.kind==="alert"?"ALERTA":e.kind==="presence"?"PRESENCIA":"INFO";tr.append(node("td","",fmtClock(e.ts)),node("td","",e.device),node("td","",label),node("td","",fmtMM(e.distance_mm)));body.appendChild(tr);});
+
 }
 function renderActivity(){
  const box=$("activity-chart");clear(box);const hours=state?.hourly||[],max=Math.max(1,...hours.map(h=>(h.entries||0)+(h.exits||0)));
@@ -690,10 +772,12 @@ function showState(snapshot) {
  updateSensorIntro(device);
  renderMetrics(device);
  renderMatrix(device);
+ updateDashboard(device);
  const eventsKey = JSON.stringify([device?.device, state.events]);
  if (eventsKey !== previousEvents) {
   previousEvents = eventsKey;
   renderEvents(device);
+  updateCrossing(device);
  }
  const activityKey = JSON.stringify(state.hourly.map(bucket => [bucket.entries, bucket.exits, bucket.hour_start.slice(0, 13)]));
  if (activityKey !== previousActivity) {
@@ -716,6 +800,7 @@ async function pollFallback() {
     $("device-status").textContent = "ERROR DE CONEXIÓN";
     $("device-status").className = "status bad";
     $("updated").textContent = "No se pudo consultar AWS";
+    showNotice("¡Atención! Se perdió la conexión con el servidor.");
     $("occupancy-caption").textContent = state ? "Personas dentro · última lectura" : "Esperando una lectura";
    }
   }
@@ -734,6 +819,8 @@ pollFallback();
 const helpAnswers = {
  purpose: "¡Para saber cuántas personas hay dentro! El panel te muestra la ocupación estimada y los cruces registrados.",
  sensor: "El LiDAR mide distancias en 64 zonas. Cuando una detección cruza la puerta, ProxySense usa su recorrido para decidir en qué sentido pasó.",
+ connection: "Si el sensor deja de enviar datos verás un aviso. Si falla el servidor, se avisará por separado.",
+ capacity: "Configura la capacidad máxima en Ajustes. El panel te avisará cuando se alcance en este navegador.",
  crossings: "Si alguien cruza hacia dentro, suma una entrada. Si cruza hacia fuera, suma una salida. Esos totales corresponden a la sesión.",
  occupancy: "Partimos de la ocupación configurada al iniciar. Cada entrada suma uno y cada salida resta uno, hasta un mínimo de cero."
 };
