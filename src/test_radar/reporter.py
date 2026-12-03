@@ -25,6 +25,7 @@ class Reporter:
         self.device = (device or socket.gethostname() or "proxisense")[:64]
         self.heartbeat_seconds = heartbeat_seconds
         self.timeout = timeout
+        # Cola limitada en memoria: si se llena, los eventos más antiguos pueden perderse.
         self._events: deque[dict] = deque(maxlen=MAX_PENDING_EVENTS)
         self._heartbeat: dict | None = None
         self._last_heartbeat = 0.0
@@ -92,6 +93,7 @@ class Reporter:
         while True:
             self._wake.wait(timeout=0.2)
             self._wake.clear()
+            # El último estado reemplaza al anterior; los eventos se reintentan aparte.
             with self._lock:
                 beat, self._heartbeat = self._heartbeat, None
             if beat is not None:
