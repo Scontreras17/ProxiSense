@@ -136,6 +136,7 @@ def _notify_state_changed() -> None:
 def heartbeat(body: Heartbeat) -> dict[str, bool]:
     import json
 
+    # Conserva el último estado del dispositivo; los cruces se guardan por separado.
     frame = json.dumps([round(v) for v in body.frame]) if body.frame is not None else None
     with connect() as conn:
         conn.execute(
@@ -158,6 +159,7 @@ def heartbeat(body: Heartbeat) -> dict[str, bool]:
 
 @app.post("/api/events", dependencies=[Depends(require_device_key)])
 def add_event(body: Event) -> dict[str, bool]:
+    # El evento se persiste en SQLite y luego se notifica a las vistas conectadas.
     with connect() as conn:
         conn.execute(
             "INSERT INTO events(ts, device, kind, distance_mm, silenced, message) VALUES(?,?,?,?,?,?)",
@@ -239,6 +241,7 @@ def history(start: str | None = None, end: str | None = None, device: str | None
     return JSONResponse({"events": [{"id": r["id"], "ts": _iso(r["ts"]), "device": r["device"], "kind": r["kind"], "distance_mm": r["distance_mm"]} for r in rows[:500]], "truncated": len(rows) > 500}, headers={"Cache-Control": "no-store"})
 
 async def _stream_state() -> AsyncIterator[bytes]:
+    # SSE envía cambios y también actualiza periódicamente el estado de conexión.
     revision = None
     next_refresh = 0.0
     while True:
