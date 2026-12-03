@@ -1,5 +1,7 @@
 # ProxiSense
 
+📘 **[Documentación técnica y guía para la evaluación E3](docs/documentacion-tecnica.md)**
+
 Proyecto unificado para el sensor LiDAR 8x8 conectado por USB/serie: radar en tiempo real con mapa de calor, calibración del fondo, registro de mediciones en CSV y servicio de presencia con alertas por Telegram. El computador abre directamente el puerto serie; no necesita ESP32 ni Arduino.
 
 ## Estructura
