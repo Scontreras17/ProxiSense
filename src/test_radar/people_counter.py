@@ -95,19 +95,23 @@ class DoorwayCounter:
     def update(self, frame: np.ndarray, now: float | None = None) -> dict | None:
         now = time.monotonic() if now is None else now
         matrix = np.asarray(frame, dtype=float).reshape(8, 8)
+        # Filtra mediciones imposibles y, si está disponible, el fondo calibrado.
         valid = np.isfinite(matrix) & (matrix > 0) & (matrix < 4000) & (matrix <= self.threshold_mm)
         if self.baseline is not None:
             valid &= self.baseline.foreground(matrix)
+        # Se sigue únicamente el grupo conectado más grande que supera el mínimo.
         group, _ = largest_group(valid, self.min_cells)
         cols = np.array([column for _, column in group], dtype=float)
         self.snapshot.active_cells = len(group)
         self.foreground_frame.fill(0)
         for row, column in group:
             self.foreground_frame[row, column] = matrix[row, column]
+        # La frecuencia se calcula con tiempos observados; no es el objetivo configurado.
         self._sample_times.append(now)
         if len(self._sample_times) >= 2:
             elapsed = max(self._sample_times[-1] - self._sample_times[0], 1e-6)
             self.snapshot.sample_hz = (len(self._sample_times) - 1) / elapsed
+        # Tras una ausencia suficiente se olvida la trayectoria anterior.
         if self._last_presence is not None and now - self._last_presence >= self.release_seconds:
             self._last_side = None
             self._saw_center = False
@@ -122,6 +126,7 @@ class DoorwayCounter:
         self._last_presence = now
         centroid = float(np.mean(cols))
         self.snapshot.centroid_column = centroid
+        # La columna media divide el campo en izquierda, centro y derecha.
         side = "left" if centroid <= 2.75 else "right" if centroid >= 4.25 else None
         if side is None:
             self._saw_center = self._last_side is not None
@@ -129,6 +134,7 @@ class DoorwayCounter:
             self._candidate_count = 0
             return None
 
+        # Exige varias lecturas estables antes de confirmar un lado.
         if side == self._candidate_side:
             self._candidate_count += 1
         else:
@@ -137,6 +143,7 @@ class DoorwayCounter:
         if self._candidate_count < self.stable_frames:
             return None
 
+        # Un cruce requiere origen, paso por el centro y llegada al lado opuesto.
         origin = self._last_side
         if side == origin:
             self._saw_center = False
@@ -147,6 +154,7 @@ class DoorwayCounter:
         if origin is None or not crossed_center or now - self._last_cross < self.cooldown_seconds:
             return None
 
+        # El lado de origen configurado decide si el cruce es entrada o salida.
         entering = origin == self.entry_side
         direction = "in" if entering else "out"
         if direction == "in":
