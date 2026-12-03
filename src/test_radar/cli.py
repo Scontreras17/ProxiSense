@@ -170,6 +170,7 @@ def main(argv: list[str] | None = None) -> None:
             if baseline is None:
                 logging.warning("Sin fondo calibrado: las paredes o muebles dentro de %.0f mm cuentan como presencia. "
                                 "Ejecuta `test-radar calibrate` con la sala vacia.", args.threshold)
+            # Configura el contador y un reportero de red separado del bucle de lectura.
             counter = DoorwayCounter(threshold_mm=args.threshold, entry_side=args.entry_side,
                                      initial_occupancy=args.initial_occupancy, baseline=baseline,
                                      min_cells=args.min_cells, stable_frames=args.stable_frames)
@@ -183,6 +184,7 @@ def main(argv: list[str] | None = None) -> None:
             with _source_factory(args, min(0.01, period or 0.01))() as sensor:
                 while True:
                     sample_started = time.monotonic()
+                    # Procesa solo matrices completas nuevas, no lecturas parciales.
                     previous_frame = getattr(sensor, "frames_received", None)
                     frame = sensor.read_rows(maximum_lines=8)
                     current_frame = getattr(sensor, "frames_received", None)
@@ -193,6 +195,7 @@ def main(argv: list[str] | None = None) -> None:
                         continue
                     if previous_frame is not None:
                         frame = sensor.latest_complete_frame
+                    # La decisión ocurre localmente antes de enviar datos al servidor.
                     crossing = counter.update(frame)
                     foreground = counter.foreground_frame
                     valid = foreground[foreground > 0]
@@ -204,6 +207,7 @@ def main(argv: list[str] | None = None) -> None:
                         if reporter is not None:
                             reporter.event("count_in" if direction == "in" else "count_out", nearest,
                                            message=f"Entradas {crossing['people_in']} · salidas {crossing['people_out']} · ocupacion {crossing['occupancy']}")
+                    # Publica el estado periódicamente y también al confirmar un cruce.
                     if reporter is not None:
                         reporter.heartbeat(foreground, nearest, counter.snapshot.active_cells,
                                            stats=counter.telemetry(), immediate=crossing is not None)
