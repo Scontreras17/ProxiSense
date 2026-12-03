@@ -16,6 +16,7 @@ _NUMBER_PATTERN = re.compile(r"\d+(?:\.\d+)?")
 
 def parse_row(line: str) -> tuple[int, list[float]] | None:
     """Convierte una linea `y0: ...` en su indice de fila y ocho distancias."""
+    # La fila indica su índice (y0 a y7); las distancias llegan en milímetros.
     match = _ROW_PATTERN.match(line.strip())
     if not match:
         return None
@@ -77,6 +78,7 @@ class LidarSensor:
             if parsed is not None:
                 row, values = parsed
                 self._latest_matrix[row] = values
+                # Solo se confirma una matriz nueva al recibir y0...y7 en orden.
                 if row == 0:
                     self._next_row = 1
                 elif row != self._next_row:
