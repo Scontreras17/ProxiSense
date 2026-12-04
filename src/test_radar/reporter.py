@@ -26,10 +26,14 @@ class Reporter:
         self.heartbeat_seconds = heartbeat_seconds
         self.timeout = timeout
         # Cola limitada en memoria: si se llena, los eventos más antiguos pueden perderse.
+        # La cola conserva eventos pendientes mientras el proceso sigue vivo.
+        # Es limitada a 200: no reemplaza una base de datos persistente.
         self._events: deque[dict] = deque(maxlen=MAX_PENDING_EVENTS)
         self._heartbeat: dict | None = None
         self._last_heartbeat = 0.0
         self._last_error_log = 0.0
+        # El lock protege datos compartidos entre el contador y el hilo de red.
+        # El evento despierta el hilo cuando hay información para enviar.
         self._lock = threading.Lock()
         self._wake = threading.Event()
         self._session = requests.Session()
@@ -42,6 +46,8 @@ class Reporter:
         key = os.environ.get("PROXISENSE_API_KEY", "")
         if not url:
             return None
+        # La clave se exige antes de enviar datos al servidor; no se debe
+        # incluir su valor en los mensajes de error ni compartir el .env.
         if not key:
             logging.warning("Hay servidor (%s) pero falta PROXISENSE_API_KEY: no se enviaran datos.", url)
             return None
@@ -51,6 +57,8 @@ class Reporter:
     def event(self, kind: str, distance_mm: float | None, silenced: bool = False, message: str | None = None) -> None:
         payload = {"device": self.device, "kind": kind, "distance_mm": None if distance_mm is None else round(float(distance_mm), 1),
                    "silenced": silenced, "message": message}
+        # Un cruce se encola como evento individual para reintentar su envío
+        # si la red falla, sin bloquear directamente el bucle de lectura.
         with self._lock:
             self._events.append(payload)
         self._wake.set()
@@ -58,6 +66,8 @@ class Reporter:
     def heartbeat(self, frame: np.ndarray | None, nearest_mm: float | None, cells_near: int | None, stats: dict | None = None, *, immediate: bool = False) -> None:
         """Se puede llamar con cada lectura: solo se envia uno cada `heartbeat_seconds`."""
         now = time.monotonic()
+        # Un heartbeat es una fotografía del estado actual, no un cruce.
+        # Se limita su frecuencia, salvo que se solicite un envío inmediato.
         if not immediate and now - self._last_heartbeat < self.heartbeat_seconds:
             return
         self._last_heartbeat = now
@@ -73,6 +83,8 @@ class Reporter:
     # ------------------------------------------------------------ hilo de red
     def _post(self, path: str, payload: dict) -> bool:
         try:
+            # requests transmite JSON por HTTP(S). El timeout evita que una
+            # conexión fallida bloquee indefinidamente el hilo de red.
             response = self._session.post(self.url + path, json=payload, timeout=self.timeout)
             if response.status_code == 401:
                 self._log_error("El servidor rechazo la clave (PROXISENSE_API_KEY incorrecta).")
@@ -96,6 +108,8 @@ class Reporter:
             # El último estado reemplaza al anterior; los eventos se reintentan aparte.
             with self._lock:
                 beat, self._heartbeat = self._heartbeat, None
+            # Los estados anteriores pueden reemplazarse: interesa el último.
+            # Los eventos se manejan aparte para poder reintentarlos.
             if beat is not None:
                 self._post("/api/heartbeat", beat)
 
@@ -105,6 +119,8 @@ class Reporter:
                 event = self._events.popleft() if self._events else None
             if event is None:
                 continue
+            # Si falla, el evento vuelve al inicio de la cola y se espera
+            # antes de reintentar. Al cerrar el proceso la cola se pierde.
             if not self._post("/api/events", event):
                 with self._lock:
                     self._events.appendleft(event)
