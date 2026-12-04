@@ -13,6 +13,8 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class SerialConfig:
+    # Puerto y velocidad usados para comunicar el PC con el LiDAR por serie.
+    # El puerto real puede cambiar según el equipo y la variable LIDAR_PORT.
     port: str = "COM3"
     baudrate: int = 115200
     timeout: float = 0.2
@@ -41,6 +43,8 @@ class RadarConfig:
 class BaselineConfig:
     """Calibracion de fondo: que cuenta como 'objeto nuevo' respecto a la habitacion vacia."""
     path: str = "data/baseline.json"
+    # La escena debe mantenerse vacía durante la captura del fondo.
+    # El margen exige que el objeto esté más cerca que ese fondo conocido.
     duration_seconds: float = 10.0
     margin_mm: float = 150.0        # un objeto debe estar al menos este margen mas cerca que el fondo
     near_percentile: float = 5.0    # el "fondo cercano" ignora el 5 % de lecturas mas cercanas (ruido)
@@ -51,6 +55,8 @@ class BaselineConfig:
 class MonitorConfig:
     """Servicio de presencia con alertas (antes proxisense.py)."""
     distance_mm: float = 1500.0
+    # Este tiempo corresponde al servicio de presencia, no al conteo de
+    # entradas y salidas, que usa su propia lógica de trayectorias.
     confirm_seconds: float = 1.0
     reconnect_seconds: float = 5.0
     privacy_enabled: bool = True
@@ -69,6 +75,8 @@ def load_env(path: str | Path | None = None) -> list[Path]:
         except IndexError:
             pass
     loaded: list[Path] = []
+    # Se buscan archivos .env en las ubicaciones candidatas sin sobrescribir
+    # variables ya definidas en el entorno del proceso.
     for candidate in candidates:
         if candidate in loaded or not candidate.is_file():
             continue
@@ -76,6 +84,8 @@ def load_env(path: str | Path | None = None) -> list[Path]:
             line = raw.strip()
             if not line or line.startswith("#") or "=" not in line:
                 continue
+            # Separar solo en el primer '=' permite que el valor lo contenga.
+            # Las líneas vacías, comentarios o sin asignación se ignoran.
             key, value = line.split("=", 1)
             key = key.removeprefix("export ").strip()
             value = value.strip()
