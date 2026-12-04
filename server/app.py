@@ -47,9 +47,13 @@ def db_path() -> Path:
 def connect() -> Iterator[sqlite3.Connection]:
     path = db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
+    # El archivo SQLite pertenece al equipo donde se ejecuta este servidor:
+    # puede ser Lightsail o el PC local, con bases de datos independientes.
     conn = sqlite3.connect(path, timeout=10)
     conn.row_factory = sqlite3.Row
     try:
+        # WAL facilita la convivencia de lecturas y escrituras concurrentes.
+        # devices conserva el último estado; events guarda el historial.
         conn.execute("PRAGMA journal_mode=WAL")
         conn.executescript(
             """
@@ -90,6 +94,8 @@ def _same(a: str, b: str) -> bool:
 
 
 def require_device_key(x_api_key: str = Header(default="")) -> None:
+    # La API del dispositivo requiere una clave compartida en X-API-Key.
+    # Si no está configurada, el servidor rechaza la solicitud.
     expected = os.environ.get("PROXISENSE_API_KEY", "")
     if not expected:
         raise HTTPException(503, "Servidor sin PROXISENSE_API_KEY configurada.")
@@ -98,6 +104,8 @@ def require_device_key(x_api_key: str = Header(default="")) -> None:
 
 
 def require_dashboard_login(credentials: HTTPBasicCredentials | None = Depends(basic)) -> None:
+    # El acceso al panel utiliza credenciales HTTP Basic independientes de
+    # la clave del dispositivo; se comparan sin imprimirlas en el registro.
     password = os.environ.get("DASHBOARD_PASSWORD", "")
     if not password:
         raise HTTPException(503, "Servidor sin DASHBOARD_PASSWORD configurada.")
@@ -109,6 +117,8 @@ def require_dashboard_login(credentials: HTTPBasicCredentials | None = Depends(b
 # ---------------------------------------------------------------- modelos
 class Heartbeat(BaseModel):
     device: str = Field(min_length=1, max_length=64)
+    # Pydantic valida que, si llega una matriz, contenga exactamente 64 valores.
+    # Los contadores opcionales no pueden ser negativos.
     frame: list[float] | None = Field(default=None, min_length=64, max_length=64, description="matriz 8x8 por filas, en mm")
     nearest_mm: float | None = None
     cells_near: int | None = Field(default=None, ge=0, le=64)
@@ -137,6 +147,8 @@ def heartbeat(body: Heartbeat) -> dict[str, bool]:
     import json
 
     # Conserva el último estado del dispositivo; los cruces se guardan por separado.
+    # El estado del sensor se guarda asociado a su identificador. La matriz
+    # se serializa en JSON porque SQLite almacena aquí ese campo como texto.
     frame = json.dumps([round(v) for v in body.frame]) if body.frame is not None else None
     with connect() as conn:
         conn.execute(
@@ -153,6 +165,8 @@ def heartbeat(body: Heartbeat) -> dict[str, bool]:
              "cells_near": body.cells_near, "frame": frame, "sample_hz": body.sample_hz,
              "people_in": body.people_in, "people_out": body.people_out, "occupancy": body.occupancy},
         )
+    # Avisar del cambio permite que las vistas conectadas reciban un estado
+    # actualizado mediante la transmisión en vivo.
     _notify_state_changed()
     return {"ok": True}
 
@@ -161,6 +175,8 @@ def heartbeat(body: Heartbeat) -> dict[str, bool]:
 def add_event(body: Event) -> dict[str, bool]:
     # El evento se persiste en SQLite y luego se notifica a las vistas conectadas.
     with connect() as conn:
+        # Un evento registra un hecho concreto y su instante de recepción.
+        # Los parámetros SQL evitan construir la consulta con datos crudos.
         conn.execute(
             "INSERT INTO events(ts, device, kind, distance_mm, silenced, message) VALUES(?,?,?,?,?,?)",
             (time.time(), body.device, body.kind, body.distance_mm, int(body.silenced), body.message),
@@ -187,6 +203,8 @@ def state() -> JSONResponse:
     with connect() as conn:
         devices = [
             {
+                # En línea significa que hubo actividad dentro del plazo;
+                # no verifica físicamente la exactitud de los cruces.
                 "device": row["device"], "online": now - row["last_seen"] <= ONLINE_SECONDS,
                 "seconds_ago": round(now - row["last_seen"], 1), "nearest_mm": row["nearest_mm"],
                 "cells_near": row["cells_near"], "frame": json.loads(row["frame"]) if row["frame"] else None,
@@ -244,6 +262,8 @@ async def _stream_state() -> AsyncIterator[bytes]:
     # SSE envía cambios y también actualiza periódicamente el estado de conexión.
     revision = None
     next_refresh = 0.0
+    # SSE mantiene abierta una respuesta HTTP y entrega instantáneas cuando
+    # cambia el estado; también refresca para detectar dispositivos sin señal.
     while True:
         if revision != _state_revision or time.monotonic() >= next_refresh:
             revision = _state_revision
@@ -256,6 +276,8 @@ async def _stream_state() -> AsyncIterator[bytes]:
 
 @app.get("/api/live", dependencies=[Depends(require_dashboard_login)])
 def live() -> StreamingResponse:
+    # El navegador recibe mensajes del servidor mediante Server-Sent Events.
+    # No se trata de WebSocket ni de un canal bidireccional.
     return StreamingResponse(
         _stream_state(), media_type="text/event-stream",
         headers={"Cache-Control": "no-store, no-transform"},
