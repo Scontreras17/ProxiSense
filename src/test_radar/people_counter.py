@@ -35,6 +35,8 @@ def largest_group(mask: np.ndarray, min_cells: int = 1) -> tuple[list[tuple[int,
 
     Devuelve (celdas del grupo mas grande, total de celdas en grupos de al menos `min_cells`).
     """
+    # La máscara marca las celdas candidatas a objeto. Recorremos sus vecinas
+    # en ocho direcciones y evitamos visitar dos veces la misma celda.
     visited = np.zeros(mask.shape, dtype=bool)
     best: list[tuple[int, int]] = []
     kept = 0
@@ -43,6 +45,8 @@ def largest_group(mask: np.ndarray, min_cells: int = 1) -> tuple[list[tuple[int,
             continue
         group, pending = [], [(int(row), int(column))]
         visited[row, column] = True
+        # Búsqueda por vecindad: una pila reúne las celdas conectadas.
+        # Así se separan grupos espaciales en vez de contar píxeles sueltos.
         while pending:
             r, c = pending.pop()
             group.append((r, c))
@@ -52,6 +56,8 @@ def largest_group(mask: np.ndarray, min_cells: int = 1) -> tuple[list[tuple[int,
                     if (dr or dc) and 0 <= nr < mask.shape[0] and 0 <= nc < mask.shape[1] and mask[nr, nc] and not visited[nr, nc]:
                         visited[nr, nc] = True
                         pending.append((nr, nc))
+        # Los grupos pequeños pueden ser ruido. Se conserva el grupo válido
+        # más grande, por lo que no se sigue a varias personas por separado.
         if len(group) >= min_cells:
             kept += len(group)
             if len(group) > len(best):
@@ -82,7 +88,11 @@ class DoorwayCounter:
         self.stable_frames = max(1, stable_frames)
         self.cooldown_seconds = cooldown_seconds
         self.release_seconds = release_seconds
+        # La ocupación inicial debe conocerse: el sensor no sabe cuántas
+        # personas estaban dentro antes de encender el programa.
         self.snapshot = CountSnapshot(occupancy=max(0, initial_occupancy))
+        # Estas variables guardan el estado temporal de una trayectoria:
+        # lado candidato, lado confirmado, paso central y último cruce.
         self._candidate_side: str | None = None
         self._candidate_count = 0
         self._last_side: str | None = None
@@ -94,19 +104,27 @@ class DoorwayCounter:
 
     def update(self, frame: np.ndarray, now: float | None = None) -> dict | None:
         now = time.monotonic() if now is None else now
+        # Cada actualización procesa una matriz de distancias en milímetros.
+        # Se descartan valores no finitos, sin retorno o fuera del umbral.
         matrix = np.asarray(frame, dtype=float).reshape(8, 8)
         # Filtra mediciones imposibles y, si está disponible, el fondo calibrado.
         valid = np.isfinite(matrix) & (matrix > 0) & (matrix < 4000) & (matrix <= self.threshold_mm)
+        # El fondo calibrado ayuda a excluir paredes y objetos estáticos.
+        # Sin él se depende del umbral, con mayor riesgo de falsas presencias.
         if self.baseline is not None:
             valid &= self.baseline.foreground(matrix)
         # Se sigue únicamente el grupo conectado más grande que supera el mínimo.
         group, _ = largest_group(valid, self.min_cells)
+        # Se calcula la posición usando las columnas del grupo, no una foto
+        # ni una identificación de la persona que pudo generar el reflejo.
         cols = np.array([column for _, column in group], dtype=float)
         self.snapshot.active_cells = len(group)
         self.foreground_frame.fill(0)
         for row, column in group:
             self.foreground_frame[row, column] = matrix[row, column]
         # La frecuencia se calcula con tiempos observados; no es el objetivo configurado.
+        # La frecuencia se estima con los tiempos de las muestras recibidas;
+        # configurar un intervalo deseado no garantiza esa frecuencia real.
         self._sample_times.append(now)
         if len(self._sample_times) >= 2:
             elapsed = max(self._sample_times[-1] - self._sample_times[0], 1e-6)
@@ -117,6 +135,8 @@ class DoorwayCounter:
             self._saw_center = False
             self._candidate_side = None
             self._candidate_count = 0
+        # Si no existe grupo válido no hay posición que seguir ni cruce.
+        # Después de una ausencia prolongada se reinicia la trayectoria.
         if not cols.size:
             self.snapshot.centroid_column = None
             self._candidate_side = None
@@ -124,6 +144,8 @@ class DoorwayCounter:
             return None
 
         self._last_presence = now
+        # El centroide es la columna media del grupo detectado. A partir de
+        # ella se clasifica la posición en izquierda, centro o derecha.
         centroid = float(np.mean(cols))
         self.snapshot.centroid_column = centroid
         # La columna media divide el campo en izquierda, centro y derecha.
@@ -140,10 +162,14 @@ class DoorwayCounter:
         else:
             self._candidate_side = side
             self._candidate_count = 1
+        # Pedir lecturas consecutivas en el mismo lado reduce decisiones
+        # causadas por un salto aislado; no elimina todos los falsos positivos.
         if self._candidate_count < self.stable_frames:
             return None
 
         # Un cruce requiere origen, paso por el centro y llegada al lado opuesto.
+        # Un cruce necesita un origen confirmado, observar el centro y llegar
+        # al lado opuesto. Acercarse y regresar no debería sumar un cruce.
         origin = self._last_side
         if side == origin:
             self._saw_center = False
@@ -151,10 +177,14 @@ class DoorwayCounter:
         crossed_center = self._saw_center
         self._last_side = side
         self._saw_center = False
+        # El intervalo mínimo entre cruces limita duplicados inmediatos.
+        # Si falta alguna condición se actualiza el seguimiento, sin contar.
         if origin is None or not crossed_center or now - self._last_cross < self.cooldown_seconds:
             return None
 
         # El lado de origen configurado decide si el cruce es entrada o salida.
+        # El lado configurado como entrada define la dirección: invertir el
+        # montaje puede requerir cambiar entry_side de left a right.
         entering = origin == self.entry_side
         direction = "in" if entering else "out"
         if direction == "in":
@@ -162,10 +192,14 @@ class DoorwayCounter:
             self.snapshot.occupancy += 1
         else:
             self.snapshot.people_out += 1
+            # Se registra la salida, pero la ocupación no puede ser negativa.
+            # El resultado es estimado y puede desviarse si se pierde un cruce.
             self.snapshot.occupancy = max(0, self.snapshot.occupancy - 1)
         self.snapshot.last_direction = direction
         self._last_cross = now
         self._last_side = side
+        # Este evento reúne el resultado local para informar a la terminal
+        # y al servidor; el conteo no se decide en la página web.
         return {
             "direction": direction,
             "people_in": self.snapshot.people_in,
