@@ -68,11 +68,15 @@ def parser() -> argparse.ArgumentParser:
     calibrate.add_argument("--end", default=None, type=float, help="Con --from-csv: segundo donde termina el tramo estable.")
     calibrate.add_argument("--output", default=BaselineConfig.path, help="Donde guardar el fondo.")
 
+    # El modo count configura el conteo. El modo monitor es diferente:
+    # detecta presencia y puede enviar avisos por Telegram.
     count = actions.add_parser("count", help="Conteo experimental de cruces en una puerta con LiDAR 8x8.")
     _add_source_options(count, nested=True)
     count.add_argument("--threshold", default=1800.0, type=float, help="Umbral de distancia en mm.")
     count.add_argument("--entry-side", choices=("left", "right"), default="left", help="Lado desde el que se considera entrada.")
     count.add_argument("--initial-occupancy", default=0, type=int, help="Ocupacion conocida al iniciar.")
+    # 10 ms es un objetivo de programación, no una promesa de 100 matrices
+    # por segundo: la frecuencia real depende del sensor y el puerto serie.
     count.add_argument("--target-ms", default=10.0, type=float, help="Intervalo objetivo entre muestras (10 ms = 100 Hz).")
     count.add_argument("--server", metavar="URL", help="Servidor AWS; tambien PROXISENSE_SERVER_URL en .env.")
     count.add_argument("--device", metavar="NOMBRE", help="Nombre del dispositivo en el dashboard.")
@@ -133,6 +137,8 @@ def _calibrate(args: argparse.Namespace) -> None:
                 if frame is not None and time.monotonic() - begin >= warmup:
                     frames.append(frame)
         origin = "el sensor"
+    # El fondo necesita varias matrices completas; no se calibra con una sola.
+    # La escena debe estar vacía y el sensor permanecer inmóvil.
     if len(frames) < 5:
         raise SystemExit("Muy pocas lecturas en el tramo elegido para calibrar el fondo.")
     baseline = Baseline.from_frames(frames, settings)
@@ -174,6 +180,8 @@ def main(argv: list[str] | None = None) -> None:
             counter = DoorwayCounter(threshold_mm=args.threshold, entry_side=args.entry_side,
                                      initial_occupancy=args.initial_occupancy, baseline=baseline,
                                      min_cells=args.min_cells, stable_frames=args.stable_frames)
+            # El reportero trabaja por separado de la lectura; por defecto
+            # se limita el envío periódico de estado a una vez cada 0,2 s.
             reporter = Reporter.from_env(args.server, args.device, heartbeat_seconds=0.2)
             period = max(0.0, args.target_ms / 1000.0)
             logging.info("Conteo experimental iniciado: objetivo %.1f ms (%.1f Hz), lado de entrada %s.",
@@ -185,6 +193,8 @@ def main(argv: list[str] | None = None) -> None:
                 while True:
                     sample_started = time.monotonic()
                     # Procesa solo matrices completas nuevas, no lecturas parciales.
+                    # Recordar el número de matrices confirmadas evita volver
+                    # a procesar una lectura parcial como si fuera nueva.
                     previous_frame = getattr(sensor, "frames_received", None)
                     frame = sensor.read_rows(maximum_lines=8)
                     current_frame = getattr(sensor, "frames_received", None)
@@ -196,6 +206,8 @@ def main(argv: list[str] | None = None) -> None:
                     if previous_frame is not None:
                         frame = sensor.latest_complete_frame
                     # La decisión ocurre localmente antes de enviar datos al servidor.
+                    # La decisión de entrada o salida se toma localmente;
+                    # al servidor se le envían el evento y el estado obtenido.
                     crossing = counter.update(frame)
                     foreground = counter.foreground_frame
                     valid = foreground[foreground > 0]
@@ -204,10 +216,14 @@ def main(argv: list[str] | None = None) -> None:
                         direction = crossing["direction"]
                         logging.info("Cruce %s | entradas=%d salidas=%d ocupacion=%d",
                                      direction, crossing["people_in"], crossing["people_out"], crossing["occupancy"])
+                        # El historial distingue count_in de count_out.
+                        # La terminal también sirve para comparar el resultado.
                         if reporter is not None:
                             reporter.event("count_in" if direction == "in" else "count_out", nearest,
                                            message=f"Entradas {crossing['people_in']} · salidas {crossing['people_out']} · ocupacion {crossing['occupancy']}")
                     # Publica el estado periódicamente y también al confirmar un cruce.
+                    # Se envía el estado periódico y se solicita uno inmediato
+                    # al confirmar un cruce para que el panel responda antes.
                     if reporter is not None:
                         reporter.heartbeat(foreground, nearest, counter.snapshot.active_cells,
                                            stats=counter.telemetry(), immediate=crossing is not None)
