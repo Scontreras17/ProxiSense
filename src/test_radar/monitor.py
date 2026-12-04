@@ -33,6 +33,8 @@ class DetectionState:
     last_near_at: float | None = None
 
     def update(self, object_near: bool, now: float) -> bool:
+        # El monitor requiere presencia sostenida; no calcula entradas ni
+        # salidas. Una interrupción breve de hasta 0,5 s no reinicia el estado.
         if object_near:
             self.last_near_at = now
         elif self.last_near_at is None or now - self.last_near_at > 0.5:
@@ -41,6 +43,8 @@ class DetectionState:
         if self.detected_since is None:
             self.detected_since = now
             return False
+        # Se emite una sola notificación por presencia continua. Para volver
+        # a avisar debe desaparecer la presencia durante el tiempo de rearme.
         if now - self.detected_since >= self.confirm_seconds and not self.notification_sent:
             self.notification_sent = True
             return True
@@ -56,6 +60,8 @@ def parse_distances(line: str) -> list[float]:
 def privacy_active(config: MonitorConfig, now: datetime | None = None) -> bool:
     if not config.privacy_enabled:
         return False
+    # El intervalo puede cruzar medianoche; si inicio y fin coinciden,
+    # el código considera activa la privacidad durante todo el día.
     current = (now or datetime.now()).time()
     start = datetime.strptime(config.privacy_start, "%H:%M").time()
     end = datetime.strptime(config.privacy_end, "%H:%M").time()
@@ -68,6 +74,8 @@ class TelegramNotifier:
     """Envia alertas; un fallo de red queda registrado sin detener el servicio."""
 
     def __init__(self, token: str | None = None, chat_id: str | None = None) -> None:
+        # Las credenciales se leen del entorno para evitar escribir secretos
+        # en el código fuente o subirlos accidentalmente al repositorio.
         self.token = (token if token is not None else os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip()
         self.chat_id = (chat_id if chat_id is not None else os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
 
@@ -98,6 +106,8 @@ class TelegramNotifier:
 
 def process_stream(lines: Iterable[str], state: DetectionState, config: MonitorConfig,
                    baseline: Baseline | None, notifier: TelegramNotifier, reporter: Reporter | None = None) -> None:
+    # Esta ruta acepta filas de la matriz o una distancia simple por línea.
+    # Mantiene el estado de presencia, distinto del contador de cruces.
     matrix = np.full((8, 8), 4000.0)
     for line in lines:
         parsed = parse_row(line)
@@ -107,6 +117,7 @@ def process_stream(lines: Iterable[str], state: DetectionState, config: MonitorC
             matrix[row] = values
             frame = matrix
             visible = (matrix > 0) & (matrix < 4000)
+            # Si hay calibración, ignora mediciones que corresponden al fondo.
             if baseline is not None:
                 visible &= baseline.foreground(matrix)
             valid = matrix[visible].tolist()
@@ -118,6 +129,8 @@ def process_stream(lines: Iterable[str], state: DetectionState, config: MonitorC
         if not valid:                    # nada nuevo a la vista: rearma el detector si corresponde
             state.update(False, time.monotonic())
             continue
+        # Solo avisa cuando la distancia está dentro del umbral durante el
+        # tiempo de confirmación y todavía no se notificó esta presencia.
         if state.update(nearest <= config.distance_mm, time.monotonic()):
             if privacy_active(config):
                 logging.info("Presencia a %.0f mm; alerta silenciada por privacidad.", nearest)
@@ -141,6 +154,8 @@ def run_monitor(open_source: Callable[[], object], config: MonitorConfig,
                 process_stream(source.lines(), state, config, baseline, notifier, reporter)
             logging.info("La fuente de datos termino.")
             return
+        # En modo monitor, una desconexión serie se informa y se reintenta.
+        # Este comportamiento no debe asumirse para todos los demás modos.
         except serial.SerialException as error:
             logging.error("Sensor no disponible o desconectado: %s", error)
         except (OSError, UnicodeError) as error:
